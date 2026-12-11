@@ -732,30 +732,40 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                   </div>
 
                   {/* Conteúdo da aba ativa (desktop ou mobile) */}
-                  {(mobileSection === 'rolls' ||
-                    (mobileSection === 'players' && rightPanelTab === 'rolls')) && (
-                    <div className={mobileSection === 'combat' ? 'hidden lg:block' : 'block'}>
-                      <TableRollFeed
-                        rolls={rolls}
-                        isDmView
-                        secretRollMode={secretRollMode}
-                        onToggleSecretMode={setSecretRollMode}
-                        onQuickRollDie={(sides, isSecret) => void rollDmDie(sides, isSecret)}
-                        maxHeightClass="max-h-[540px]"
-                      />
-                    </div>
-                  )}
+                  <div
+                    className={
+                      mobileSection === 'rolls'
+                        ? 'block'
+                        : rightPanelTab === 'rolls'
+                          ? 'hidden lg:block'
+                          : 'hidden'
+                    }
+                  >
+                    <TableRollFeed
+                      rolls={rolls}
+                      isDmView
+                      secretRollMode={secretRollMode}
+                      onToggleSecretMode={setSecretRollMode}
+                      onQuickRollDie={(sides, isSecret) => void rollDmDie(sides, isSecret)}
+                      maxHeightClass="max-h-[540px]"
+                    />
+                  </div>
 
-                  {(mobileSection === 'combat' ||
-                    (mobileSection === 'players' && rightPanelTab === 'combat')) && (
-                    <div className={mobileSection === 'rolls' ? 'hidden lg:block' : 'block'}>
-                      <DmCombatTracker
-                        combatState={activeCampaign.combatState}
-                        members={members}
-                        onUpdateCombat={(updater) => void updateCombatState(updater)}
-                      />
-                    </div>
-                  )}
+                  <div
+                    className={
+                      mobileSection === 'combat'
+                        ? 'block'
+                        : rightPanelTab === 'combat'
+                          ? 'hidden lg:block'
+                          : 'hidden'
+                    }
+                  >
+                    <DmCombatTracker
+                      combatState={activeCampaign.combatState}
+                      members={members}
+                      onUpdateCombat={(updater) => void updateCombatState(updater)}
+                    />
+                  </div>
                 </div>
               </aside>
             </div>

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { CampaignMember, CombatTrackerState, CombatantEntry } from '../../types/campaign';
 import { EMPTY_COMBAT_STATE } from '../../types/campaign';
-import { getInitiativeBonus } from '../../utils/dndRules';
+import { calcACTotal, calcInitiativeTotal, calcSheetD20Options } from '../../utils/dndRules';
 
 interface DmCombatTrackerProps {
   combatState: CombatTrackerState;
@@ -39,15 +39,25 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
       const added: CombatantEntry[] = [];
       for (const m of members) {
         if (existingMemberIds.has(m.id)) continue;
-        const initBonus = getInitiativeBonus(m.sheetData);
+        const d20Opts = calcSheetD20Options(m.sheetData);
+        const initBonus = calcInitiativeTotal(
+          m.sheetData.abilities,
+          m.sheetData.initiativeOverride,
+          d20Opts
+        ).total;
+        const acTotal = calcACTotal(
+          m.sheetData.acBase,
+          m.sheetData.acBonuses,
+          m.sheetData.overrideAc
+        ).total;
         const rolled = Math.floor(Math.random() * 20) + 1 + initBonus;
         added.push({
           id: `cmb_p_${m.id}`,
           name: m.sheetData.profile.name?.trim() || m.playerName || 'Jogador',
           initiative: rolled,
-          hpCurrent: m.sheetData.combat.hpCurrent,
-          hpMax: m.sheetData.combat.hpMax,
-          ac: m.sheetData.combat.armorClass,
+          hpCurrent: m.sheetData.hpCurrent,
+          hpMax: m.sheetData.hpMax,
+          ac: acTotal,
           isPlayer: true,
           memberId: m.id,
         });
@@ -290,14 +300,14 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
             const linkedMember = c.memberId
               ? members.find((m) => m.id === c.memberId)
               : undefined;
-            const liveHpCurrent = linkedMember
-              ? linkedMember.sheetData.combat.hpCurrent
-              : c.hpCurrent;
-            const liveHpMax = linkedMember
-              ? linkedMember.sheetData.combat.hpMax
-              : c.hpMax;
+            const liveHpCurrent = linkedMember ? linkedMember.sheetData.hpCurrent : c.hpCurrent;
+            const liveHpMax = linkedMember ? linkedMember.sheetData.hpMax : c.hpMax;
             const liveAc = linkedMember
-              ? linkedMember.sheetData.combat.armorClass
+              ? calcACTotal(
+                  linkedMember.sheetData.acBase,
+                  linkedMember.sheetData.acBonuses,
+                  linkedMember.sheetData.overrideAc
+                ).total
               : c.ac;
 
             return (
