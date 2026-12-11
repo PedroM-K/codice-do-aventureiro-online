@@ -83,19 +83,62 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
   );
 
   useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
+    let active = true;
+    void (async () => {
+      try {
+        const acc = await ensureAuthSession();
+        if (!active) return;
+        setAccount(acc);
+        const list = await listDmCampaigns();
+        if (!active) return;
+        setCampaigns(list);
+      } catch (err) {
+        if (!active) return;
+        const msg = err instanceof Error ? err.message : 'Erro ao carregar painel do Mestre.';
+        onNotify(msg, 'error');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [onNotify]);
 
   useEffect(() => {
     if (!campaignCode) {
-      setActiveCampaign(null);
-      setMembers([]);
-      setRolls([]);
       return;
     }
-    setIsLoading(true);
-    void loadActiveCampaignData(campaignCode);
-  }, [campaignCode, loadActiveCampaignData]);
+    let active = true;
+    void (async () => {
+      try {
+        const camp = await getCampaignByCode(campaignCode);
+        if (!active) return;
+        setActiveCampaign(camp);
+        if (!camp) {
+          setMembers([]);
+          setRolls([]);
+          return;
+        }
+        const [memList, rollList] = await Promise.all([
+          listCampaignMembers(camp.id),
+          listCampaignRolls(camp.id, 'dm', 80),
+        ]);
+        if (!active) return;
+        setMembers(memList);
+        setRolls(rollList);
+      } catch (err) {
+        if (!active) return;
+        const msg = err instanceof Error ? err.message : 'Erro ao atualizar dados da campanha.';
+        onNotify(msg, 'error');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [campaignCode, onNotify]);
 
   // Assinatura Realtime da campanha aberta
   useEffect(() => {
@@ -152,9 +195,7 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
       try {
         await deleteCampaign(campaignId);
         setCampaigns((prev) => prev.filter((c) => c.id !== campaignId));
-        if (activeCampaign?.id === campaignId) {
-          setActiveCampaign(null);
-        }
+        setActiveCampaign((prev) => (prev?.id === campaignId ? null : prev));
         onNotify('Campanha excluída.');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Erro ao excluir campanha.';
@@ -163,7 +204,7 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
         setIsBusy(false);
       }
     },
-    [activeCampaign?.id, onNotify]
+    [onNotify]
   );
 
   const updateMemberSheet = useCallback(
@@ -334,9 +375,9 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
   return {
     account,
     campaigns,
-    activeCampaign,
-    members,
-    rolls,
+    activeCampaign: campaignCode ? activeCampaign : null,
+    members: campaignCode ? members : [],
+    rolls: campaignCode ? rolls : [],
     secretRollMode,
     isLoading,
     isBusy,

@@ -104,14 +104,20 @@ export const App: React.FC = () => {
     sendRollRef.current = sendRollToCampaign;
   }, [sendRollToCampaign]);
 
-  const [isOnlineModalOpen, setIsOnlineModalOpen] = useState(false);
-  const [onlineModalInitialCode, setOnlineModalInitialCode] = useState('');
+  const [isOnlineModalOpen, setIsOnlineModalOpen] = useState(
+    () => route.kind === 'player' && Boolean(route.inviteCode)
+  );
+  const [onlineModalInitialCode, setOnlineModalInitialCode] = useState(
+    () => (route.kind === 'player' && route.inviteCode ? route.inviteCode : '')
+  );
 
   const [turningState, setTurningState] = useState<TurningState | null>(null);
   const [turnSeq, setTurnSeq] = useState(0);
   const [lastTurnDirection, setLastTurnDirection] = useState(1);
   const [openingKey, setOpeningKey] = useState(0);
-  const [coverState, setCoverState] = useState<'closed' | 'opening' | 'open'>('closed');
+  const [coverState, setCoverState] = useState<'closed' | 'opening' | 'open'>(() =>
+    route.kind === 'player' && route.inviteCode ? 'open' : 'closed'
+  );
   const [isQuickBuilderOpen, setIsQuickBuilderOpen] = useState(false);
   const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
@@ -120,14 +126,19 @@ export const App: React.FC = () => {
   const [isPrintMounted, setIsPrintMounted] = useState(false);
   const [mobileSubPage, setMobileSubPage] = useState<'left' | 'right'>('left');
 
-  // Deep link #/entrar/CODIGO abre o grimório e o modal Mesa Online já preenchido
-  useEffect(() => {
-    if (route.kind === 'player' && route.inviteCode) {
-      setCoverState('open');
-      setOnlineModalInitialCode(route.inviteCode);
-      setIsOnlineModalOpen(true);
-    }
-  }, [route]);
+  const routeInviteCode = route.kind === 'player' ? route.inviteCode : undefined;
+  const effectiveOnlineModalOpen = isOnlineModalOpen || Boolean(routeInviteCode);
+  const effectiveOnlineInitialCode = routeInviteCode || onlineModalInitialCode;
+
+  const handleQuickOnlineRoll = useCallback(
+    (sides: number, isSecret: boolean) => {
+      if (isSecret !== secretRollMode) {
+        setSecretRollMode(isSecret);
+      }
+      rollGenericDie(sides);
+    },
+    [rollGenericDie, secretRollMode, setSecretRollMode]
+  );
 
   useEffect(() => {
     const onBeforePrint = () => {
@@ -248,7 +259,7 @@ export const App: React.FC = () => {
       syncStatus,
       sheetCount: sheets.length,
       isOnlineConnected: Boolean(activeLink),
-      onlineCampaignCode: activeLink?.campaignCode ?? null,
+      onlineCampaignCode: activeLink?.campaignCode,
       onOpenSheetDrawer: () => openDrawer('sheets'),
       onOpenColors: () => openDrawer('appearance'),
       onOpenOnlineModal: () => {
@@ -368,17 +379,6 @@ export const App: React.FC = () => {
     .filter(Boolean)
     .join(' · ');
 
-  const handleQuickOnlineRoll = useCallback(
-    (sides: number, isSecret: boolean) => {
-      const prevSecret = secretRollMode;
-      if (isSecret !== prevSecret) {
-        setSecretRollMode(isSecret);
-      }
-      rollGenericDie(sides);
-    },
-    [rollGenericDie, secretRollMode, setSecretRollMode]
-  );
-
   if (route.kind === 'portal') {
     return (
       <MotionConfig reducedMotion="user">
@@ -393,6 +393,9 @@ export const App: React.FC = () => {
             activeCampaignCode={activeLink?.campaignCode}
             onSelectPlayer={(inviteCode) => {
               if (inviteCode) {
+                setCoverState('open');
+                setOnlineModalInitialCode(inviteCode);
+                setIsOnlineModalOpen(true);
                 navigate({ kind: 'player', inviteCode });
               } else {
                 navigate({ kind: 'player' });
@@ -552,15 +555,21 @@ export const App: React.FC = () => {
 
       {/* Modal de Mesa Online (Entrar em Campanha & Feed de Rolagens) */}
       <PlayerCampaignModal
-        isOpen={isOnlineModalOpen}
-        initialCode={onlineModalInitialCode}
+        key={`${effectiveOnlineModalOpen ? 'open' : 'closed'}-${effectiveOnlineInitialCode}`}
+        isOpen={effectiveOnlineModalOpen}
+        initialCode={effectiveOnlineInitialCode}
         backendMode={backendMode}
         activeSheet={activeSheet}
         activeLink={activeLink}
         tableRolls={tableRolls}
         secretRollMode={secretRollMode}
         isBusy={isOnlineBusy}
-        onClose={() => setIsOnlineModalOpen(false)}
+        onClose={() => {
+          setIsOnlineModalOpen(false);
+          if (route.kind === 'player' && route.inviteCode) {
+            navigate({ kind: 'player' });
+          }
+        }}
         onJoin={async (code, playerName, sheet) => {
           await joinCampaign(code, playerName, sheet);
           if (route.kind === 'player' && route.inviteCode) {

@@ -82,16 +82,20 @@ export function useCampaignSync({
   // Assina atualizações em tempo real da campanha conectada
   useEffect(() => {
     if (!activeLink) {
-      setTableRolls([]);
       return;
     }
 
-    void refreshFromCampaign(activeLink);
-    const unsubscribe = subscribeToCampaign(activeLink.campaignId, () => {
-      void refreshFromCampaign(activeLink);
-    });
+    let cancelled = false;
+    const syncNow = () => {
+      if (!cancelled) {
+        void refreshFromCampaign(activeLink);
+      }
+    };
+    syncNow();
+    const unsubscribe = subscribeToCampaign(activeLink.campaignId, syncNow);
 
     return () => {
+      cancelled = true;
       unsubscribe();
     };
   }, [activeLink, refreshFromCampaign]);
@@ -176,7 +180,7 @@ export function useCampaignSync({
 
   return {
     activeLink,
-    tableRolls,
+    tableRolls: activeLink ? tableRolls : [],
     secretRollMode,
     isBusy,
     setSecretRollMode,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, KeyRound, LogOut, Wifi, WifiOff, X } from 'lucide-react';
 import type { CharacterSheet } from '../../types/dnd';
@@ -46,18 +46,6 @@ export const PlayerCampaignModal: React.FC<PlayerCampaignModalProps> = ({
 }) => {
   const [code, setCode] = useState(normalizeCampaignCode(initialCode));
   const [playerName, setPlayerName] = useState(activeSheet.profile.name || '');
-
-  useEffect(() => {
-    if (initialCode) {
-      setCode(normalizeCampaignCode(initialCode));
-    }
-  }, [initialCode]);
-
-  useEffect(() => {
-    if (!playerName && activeSheet.profile.name) {
-      setPlayerName(activeSheet.profile.name);
-    }
-  }, [activeSheet.profile.name, playerName]);
 
   const handleSubmitJoin = async (e: React.FormEvent) => {
     e.preventDefault();
