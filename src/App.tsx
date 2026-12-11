@@ -1,9 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { MotionConfig } from 'framer-motion';
-import type { ActiveTab } from './types/dnd';
+import type { ActiveTab, RollResult } from './types/dnd';
+import type { CampaignBackendMode } from './types/campaign';
 import { DEFAULT_BOOK_THEME } from './constants/defaultSheet';
 import { useGrimoire } from './hooks/useGrimoire';
+import { useHashRoute } from './hooks/useHashRoute';
+import { useCampaignSync } from './hooks/useCampaignSync';
+import { isSupabaseConfigured } from './services/supabaseClient';
+import { RoleSelectionScreen } from './components/portal/RoleSelectionScreen';
+import { PlayerCampaignModal } from './components/online/PlayerCampaignModal';
+import { DmDashboardView } from './components/dm/DmDashboardView';
 import { GrimoireFrame } from './components/layout/GrimoireFrame';
 import { GrimoireTurnEngine, type TurningState } from './components/layout/GrimoireTurnEngine';
 import type { GrimoireBookActions } from './components/common/GrimoireColophonControls';
@@ -29,6 +36,12 @@ const TAB_ORDER: ActiveTab[] = [
 ];
 
 export const App: React.FC = () => {
+  const { route, navigate } = useHashRoute();
+  const backendMode: CampaignBackendMode = isSupabaseConfigured() ? 'supabase' : 'local';
+  const sendRollRef = useRef<((roll: RollResult, overrideSecret?: boolean) => Promise<void>) | null>(
+    null
+  );
+
   const {
     isLoaded,
     sheets,
@@ -64,7 +77,35 @@ export const App: React.FC = () => {
     rollGenericDie,
     openCustomRollResult,
     rerollCurrent,
-  } = useGrimoire();
+  } = useGrimoire({
+    onRollCreated: (roll) => {
+      void sendRollRef.current?.(roll);
+    },
+  });
+
+  const {
+    activeLink,
+    tableRolls,
+    secretRollMode,
+    isBusy: isOnlineBusy,
+    setSecretRollMode,
+    joinCampaign,
+    leaveCampaign,
+    sendRollToCampaign,
+  } = useCampaignSync({
+    activeSheet,
+    onRemoteSheetUpdate: (remoteSheet) => {
+      updateActiveSheet(() => remoteSheet);
+    },
+    onNotify: showNotice,
+  });
+
+  useEffect(() => {
+    sendRollRef.current = sendRollToCampaign;
+  }, [sendRollToCampaign]);
+
+  const [isOnlineModalOpen, setIsOnlineModalOpen] = useState(false);
+  const [onlineModalInitialCode, setOnlineModalInitialCode] = useState('');
 
   const [turningState, setTurningState] = useState<TurningState | null>(null);
   const [turnSeq, setTurnSeq] = useState(0);
@@ -78,6 +119,15 @@ export const App: React.FC = () => {
   const [drawerInitialTab, setDrawerInitialTab] = useState<DrawerTabId>('sheets');
   const [isPrintMounted, setIsPrintMounted] = useState(false);
   const [mobileSubPage, setMobileSubPage] = useState<'left' | 'right'>('left');
+
+  // Deep link #/entrar/CODIGO abre o grimório e o modal Mesa Online já preenchido
+  useEffect(() => {
+    if (route.kind === 'player' && route.inviteCode) {
+      setCoverState('open');
+      setOnlineModalInitialCode(route.inviteCode);
+      setIsOnlineModalOpen(true);
+    }
+  }, [route]);
 
   useEffect(() => {
     const onBeforePrint = () => {
@@ -197,8 +247,14 @@ export const App: React.FC = () => {
     () => ({
       syncStatus,
       sheetCount: sheets.length,
+      isOnlineConnected: Boolean(activeLink),
+      onlineCampaignCode: activeLink?.campaignCode ?? null,
       onOpenSheetDrawer: () => openDrawer('sheets'),
       onOpenColors: () => openDrawer('appearance'),
+      onOpenOnlineModal: () => {
+        setOnlineModalInitialCode('');
+        setIsOnlineModalOpen(true);
+      },
       onOpenLegal: () => openLegalModal('license'),
       onExportJson: () => {
         void exportActiveSheet();
@@ -207,7 +263,15 @@ export const App: React.FC = () => {
         await importSheetFromJson(json);
       },
     }),
-    [syncStatus, sheets.length, openDrawer, openLegalModal, exportActiveSheet, importSheetFromJson]
+    [
+      syncStatus,
+      sheets.length,
+      activeLink,
+      openDrawer,
+      openLegalModal,
+      exportActiveSheet,
+      importSheetFromJson,
+    ]
   );
 
   if (!isLoaded || !activeSheet) {
@@ -303,6 +367,75 @@ export const App: React.FC = () => {
   ]
     .filter(Boolean)
     .join(' · ');
+
+  const handleQuickOnlineRoll = useCallback(
+    (sides: number, isSecret: boolean) => {
+      const prevSecret = secretRollMode;
+      if (isSecret !== prevSecret) {
+        setSecretRollMode(isSecret);
+      }
+      rollGenericDie(sides);
+    },
+    [rollGenericDie, secretRollMode, setSecretRollMode]
+  );
+
+  if (route.kind === 'portal') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div
+          style={rootStyle}
+          className="min-h-screen bg-[#0b0806] text-[#1e160f] relative selection:bg-[#7a1818]/20"
+        >
+          <BaroqueCornerSvgDefs />
+          <RoleSelectionScreen
+            backendMode={backendMode}
+            activeCampaignName={activeLink?.campaignName}
+            activeCampaignCode={activeLink?.campaignCode}
+            onSelectPlayer={(inviteCode) => {
+              if (inviteCode) {
+                navigate({ kind: 'player', inviteCode });
+              } else {
+                navigate({ kind: 'player' });
+              }
+            }}
+            onSelectDm={() => navigate({ kind: 'dm' })}
+            onOpenLegal={openLegalModal}
+          />
+          <LegalInfoModal
+            isOpen={isLegalModalOpen}
+            initialTab={legalInitialTab}
+            onClose={() => setIsLegalModalOpen(false)}
+            onExportJson={() => {
+              void exportActiveSheet();
+            }}
+            onEraseAllLocalData={eraseAllLocalData}
+          />
+          <GrimoireNoticeToast notice={notice} onDismiss={dismissNotice} />
+        </div>
+      </MotionConfig>
+    );
+  }
+
+  if (route.kind === 'dm') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <div
+          style={rootStyle}
+          className="min-h-screen bg-[#0b0806] text-[#1e160f] relative selection:bg-[#7a1818]/20"
+        >
+          <BaroqueCornerSvgDefs />
+          <DmDashboardView
+            campaignCode={route.campaignCode}
+            onOpenCampaign={(code) => navigate({ kind: 'dm', campaignCode: code })}
+            onBackToLobby={() => navigate({ kind: 'dm' })}
+            onBackToPortal={() => navigate({ kind: 'portal' })}
+            onNotify={showNotice}
+          />
+          <GrimoireNoticeToast notice={notice} onDismiss={dismissNotice} />
+        </div>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -415,6 +548,32 @@ export const App: React.FC = () => {
           void exportActiveSheet();
         }}
         onEraseAllLocalData={eraseAllLocalData}
+      />
+
+      {/* Modal de Mesa Online (Entrar em Campanha & Feed de Rolagens) */}
+      <PlayerCampaignModal
+        isOpen={isOnlineModalOpen}
+        initialCode={onlineModalInitialCode}
+        backendMode={backendMode}
+        activeSheet={activeSheet}
+        activeLink={activeLink}
+        tableRolls={tableRolls}
+        secretRollMode={secretRollMode}
+        isBusy={isOnlineBusy}
+        onClose={() => setIsOnlineModalOpen(false)}
+        onJoin={async (code, playerName, sheet) => {
+          await joinCampaign(code, playerName, sheet);
+          if (route.kind === 'player' && route.inviteCode) {
+            navigate({ kind: 'player' });
+          }
+        }}
+        onLeave={leaveCampaign}
+        onToggleSecretMode={setSecretRollMode}
+        onQuickRollDie={handleQuickOnlineRoll}
+        onGoToPortal={() => {
+          setIsOnlineModalOpen(false);
+          navigate({ kind: 'portal' });
+        }}
       />
 
       {/* Aviso discreto em estilo pergaminho */}
