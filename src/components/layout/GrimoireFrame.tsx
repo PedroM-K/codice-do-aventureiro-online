@@ -12,6 +12,7 @@ import {
   Sparkles,
   Swords,
   User,
+  Wifi,
 } from 'lucide-react';
 import type { ActiveTab, PageTone, ThemeMode } from '../../types/dnd';
 import type { LegalTabId } from '../legal/LegalInfoModal';
@@ -756,7 +757,7 @@ export const GrimoireFrame: React.FC<GrimoireFrameProps> = React.memo(({
                         </div>
 
                         {/* Ações claras em faixa manuscrita */}
-                        <div className="grid grid-cols-4 divide-x divide-[var(--ink-border-soft)]/50 pt-1.5">
+                        <div className="grid grid-cols-5 divide-x divide-[var(--ink-border-soft)]/50 pt-1.5">
                           {onReturnToCover && (
                             <button
                               type="button"
@@ -767,7 +768,33 @@ export const GrimoireFrame: React.FC<GrimoireFrameProps> = React.memo(({
                               className="flex flex-col items-center justify-center gap-0.5 py-1 text-[#3b2816] hover:text-[var(--ink-accent)] active:scale-95 transition-all cursor-pointer"
                             >
                               <BookOpen className="h-4 w-4 text-[var(--ink-accent)]" />
-                              <span className="font-serif italic text-[11px] font-semibold">Capa</span>
+                              <span className="font-serif italic text-[10.5px] font-semibold">Capa</span>
+                            </button>
+                          )}
+
+                          {bookActions?.onOpenOnlineModal && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsMobileHeaderOpen(false);
+                                bookActions.onOpenOnlineModal?.();
+                              }}
+                              className={`flex flex-col items-center justify-center gap-0.5 py-1 active:scale-95 transition-all cursor-pointer ${
+                                bookActions.isOnlineConnected
+                                  ? 'text-[#1c5937]'
+                                  : 'text-[#3b2816] hover:text-[var(--ink-accent)]'
+                              }`}
+                            >
+                              <Wifi
+                                className={`h-4 w-4 ${
+                                  bookActions.isOnlineConnected
+                                    ? 'text-[#1c5937]'
+                                    : 'text-[var(--ink-accent)]'
+                                }`}
+                              />
+                              <span className="font-serif italic text-[10.5px] font-semibold">
+                                {bookActions.isOnlineConnected ? 'Online' : 'Mesa'}
+                              </span>
                             </button>
                           )}
 
@@ -781,7 +808,7 @@ export const GrimoireFrame: React.FC<GrimoireFrameProps> = React.memo(({
                               className="flex flex-col items-center justify-center gap-0.5 py-1 text-[#3b2816] hover:text-[var(--ink-accent)] active:scale-95 transition-all cursor-pointer"
                             >
                               <ScrollText className="h-4 w-4 text-[var(--ink-accent)]" />
-                              <span className="font-serif italic text-[11px] font-semibold">
+                              <span className="font-serif italic text-[10.5px] font-semibold">
                                 Fichas ({bookActions.sheetCount})
                               </span>
                             </button>
@@ -797,7 +824,7 @@ export const GrimoireFrame: React.FC<GrimoireFrameProps> = React.memo(({
                               className="flex flex-col items-center justify-center gap-0.5 py-1 text-[#3b2816] hover:text-[var(--ink-accent)] active:scale-95 transition-all cursor-pointer"
                             >
                               <Palette className="h-4 w-4 text-[var(--ink-accent)]" />
-                              <span className="font-serif italic text-[11px] font-semibold">Cores</span>
+                              <span className="font-serif italic text-[10.5px] font-semibold">Cores</span>
                             </button>
                           )}
 
@@ -811,7 +838,7 @@ export const GrimoireFrame: React.FC<GrimoireFrameProps> = React.memo(({
                               className="flex flex-col items-center justify-center gap-0.5 py-1 text-[#3b2816] hover:text-[var(--ink-accent)] active:scale-95 transition-all cursor-pointer"
                             >
                               <Download className="h-4 w-4 text-[var(--ink-accent)]" />
-                              <span className="font-serif italic text-[11px] font-semibold">Salvar</span>
+                              <span className="font-serif italic text-[10.5px] font-semibold">Salvar</span>
                             </button>
                           )}
                         </div>

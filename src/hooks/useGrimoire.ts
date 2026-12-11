@@ -46,7 +46,15 @@ const ABILITY_FULL_NAMES: Record<AbilityName, string> = {
   CAR: 'Carisma',
 };
 
-export function useGrimoire() {
+export interface UseGrimoireOptions {
+  onRollCreated?: (roll: RollResult) => void;
+}
+
+export function useGrimoire(options?: UseGrimoireOptions) {
+  const onRollCreatedRef = useRef(options?.onRollCreated);
+  useEffect(() => {
+    onRollCreatedRef.current = options?.onRollCreated;
+  }, [options?.onRollCreated]);
   const [sheets, setSheets] = useState<CharacterSheet[]>([]);
   const [activeSheetId, setActiveSheetId] = useState<string>('');
   const [theme, setThemeState] = useState<ThemeMode>('editorial-light');
@@ -205,6 +213,15 @@ export function useGrimoire() {
     },
     [activeSheetId]
   );
+
+  const applyRemoteSheet = useCallback((remoteSheet: CharacterSheet) => {
+    setSheets((prevSheets) => {
+      const exists = prevSheets.some((s) => s.id === remoteSheet.id);
+      if (!exists) return prevSheets;
+      return prevSheets.map((s) => (s.id === remoteSheet.id ? { ...remoteSheet, updatedAt: Date.now() } : s));
+    });
+    void saveSheetToDB(remoteSheet);
+  }, []);
 
   const createSheet = useCallback(async () => {
     await flushPendingSave();
@@ -420,6 +437,7 @@ export function useGrimoire() {
       setCurrentRoll(rollResult);
       setDiceHistory((prev) => [rollResult, ...prev].slice(0, 8));
       setIsDiceModalOpen(true);
+      onRollCreatedRef.current?.(rollResult);
     },
     [activeSheet]
   );
@@ -464,6 +482,7 @@ export function useGrimoire() {
     setCurrentRoll(roll);
     setDiceHistory((prev) => [roll, ...prev].slice(0, 15));
     setIsDiceModalOpen(true);
+    onRollCreatedRef.current?.(roll);
   }, []);
 
   const rerollCurrent = useCallback(
@@ -496,6 +515,7 @@ export function useGrimoire() {
     setIsSheetDrawerOpen,
     setIsDiceModalOpen,
     updateActiveSheet,
+    applyRemoteSheet,
     createSheet,
     resetActiveSheet,
     eraseAllLocalData,

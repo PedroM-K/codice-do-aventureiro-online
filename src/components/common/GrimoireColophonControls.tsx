@@ -1,11 +1,14 @@
 import React, { useRef } from 'react';
-import { BookOpen, Download, Palette, Scale, Upload } from 'lucide-react';
+import { BookOpen, Download, Palette, Scale, Upload, Wifi } from 'lucide-react';
 
 export interface GrimoireBookActions {
   syncStatus: 'synced' | 'saving';
   sheetCount: number;
   onOpenSheetDrawer: () => void;
   onOpenColors?: () => void;
+  onOpenOnlineModal?: () => void;
+  isOnlineConnected?: boolean;
+  onlineCampaignCode?: string;
   onOpenLegal?: () => void;
   onExportJson: () => void;
   onImportJson: (json: string) => void;
@@ -104,6 +107,27 @@ export const GrimoireColophonControls: React.FC<GrimoireColophonControlsProps> =
             <Upload className="h-2.5 w-2.5 opacity-80" />
             <span>Importar</span>
           </button>
+
+          {actions.onOpenOnlineModal && (
+            <>
+              <span className="text-[#75624e]/60" aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={actions.onOpenOnlineModal}
+                className={`inline-flex items-center gap-1 hover:text-[var(--ink-accent)] cursor-pointer transition-colors active:translate-y-[0.5px] ${
+                  actions.isOnlineConnected ? 'font-bold text-[#1c5937]' : ''
+                }`}
+                title={
+                  actions.isOnlineConnected
+                    ? `Conectado à campanha ${actions.onlineCampaignCode || ''} (abrir feed e opções)`
+                    : 'Entrar em campanha online ou ver rolagens da mesa'
+                }
+              >
+                <Wifi className="h-2.5 w-2.5 opacity-85" />
+                <span>{actions.isOnlineConnected ? 'Online' : 'Mesa'}</span>
+              </button>
+            </>
+          )}
 
           {actions.onOpenLegal && (
             <>
