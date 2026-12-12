@@ -398,6 +398,7 @@ export const App: React.FC = () => {
                 setIsOnlineModalOpen(true);
                 navigate({ kind: 'player', inviteCode });
               } else {
+                handleOpenCover();
                 navigate({ kind: 'player' });
               }
             }}

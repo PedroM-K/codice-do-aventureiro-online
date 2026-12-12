@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   BookOpen,
@@ -744,7 +745,12 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
       <div className="pointer-events-none fixed inset-0 bg-[#070504]/50" />
 
       {/* ================= DESKTOP: LIVRO FÍSICO ABERTO ================= */}
-      <div className="relative z-10 hidden lg:block w-full max-w-[1260px] lg:aspect-[1328/732] lg:max-h-[calc(100vh-52px)]">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 hidden lg:block w-full max-w-[1260px] lg:aspect-[1328/732] lg:max-h-[calc(100vh-52px)]"
+      >
         {/* Marca-páginas encaixados no topo do livro */}
         <nav
           aria-label="Abas do Escudo do Mestre"
@@ -842,7 +848,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
             {renderDesktopBookSpread()}
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* ================= MOBILE: CÓDICE DE BOLSO DO MESTRE ================= */}
       <div
