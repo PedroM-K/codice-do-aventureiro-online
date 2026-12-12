@@ -58,12 +58,29 @@ create index if not exists idx_campaign_rolls_campaign_created
 create or replace function public.touch_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
   return new;
 end;
 $$;
+
+-- Helper sem recursão para verificar se o usuário participa da campanha
+create or replace function public.is_campaign_member(p_campaign_id uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.campaign_members
+    where campaign_id = p_campaign_id and user_id = auth.uid()
+  );
+$$;
+
+grant execute on function public.is_campaign_member(uuid) to authenticated;
 
 drop trigger if exists trg_campaigns_updated_at on public.campaigns;
 create trigger trg_campaigns_updated_at
@@ -151,10 +168,7 @@ create policy "members_select_self_or_dm"
       select 1 from public.campaigns c
       where c.id = campaign_id and c.dm_user_id = auth.uid()
     )
-    or exists (
-      select 1 from public.campaign_members m
-      where m.campaign_id = campaign_members.campaign_id and m.user_id = auth.uid()
-    )
+    or public.is_campaign_member(campaign_id)
   );
 
 drop policy if exists "members_insert_self" on public.campaign_members;
@@ -200,10 +214,7 @@ create policy "rolls_select_table_or_secret"
           select 1 from public.campaigns c
           where c.id = campaign_id and c.dm_user_id = auth.uid()
         )
-        or exists (
-          select 1 from public.campaign_members m
-          where m.campaign_id = campaign_rolls.campaign_id and m.user_id = auth.uid()
-        )
+        or public.is_campaign_member(campaign_id)
       )
     )
     or user_id = auth.uid()
@@ -224,10 +235,7 @@ create policy "rolls_insert_member_or_dm"
         select 1 from public.campaigns c
         where c.id = campaign_id and c.dm_user_id = auth.uid()
       )
-      or exists (
-        select 1 from public.campaign_members m
-        where m.campaign_id = campaign_rolls.campaign_id and m.user_id = auth.uid()
-      )
+      or public.is_campaign_member(campaign_id)
     )
   );
 
