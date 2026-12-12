@@ -751,67 +751,55 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 hidden lg:block w-full max-w-[1260px] lg:aspect-[1328/732] lg:max-h-[calc(100vh-52px)]"
       >
-        {/* Marca-páginas encaixados no topo do livro */}
-        <nav
-          aria-label="Abas do Escudo do Mestre"
-          className="absolute -top-[27px] left-[6%] right-[6%] z-20 flex items-end justify-between"
-        >
-          <div className="flex items-end gap-1.5">
-            {!campaignCode ? (
-              <span
+        {/* Marca-páginas encaixados no topo do livro (apenas quando dentro de uma campanha ativa) */}
+        {campaignCode && (
+          <nav
+            aria-label="Abas do Escudo do Mestre"
+            className="absolute -top-[27px] left-[6%] right-[6%] z-20 flex items-end justify-between"
+          >
+            <div className="flex items-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setDmTab('mesa')}
                 style={BOOK_TAB_STYLE}
-                className="inline-flex items-center gap-1.5 border border-b-0 border-[var(--ink-border)] px-4 py-1.5 font-serif italic text-xs font-bold text-[var(--ink-accent)] shadow-md"
+                className={`inline-flex items-center gap-1.5 border border-b-0 px-4 py-1.5 font-serif italic text-xs font-bold transition-transform cursor-pointer ${
+                  dmTab === 'mesa'
+                    ? 'border-[var(--ink-border)] text-[var(--ink-accent)] translate-y-[1px] shadow-md'
+                    : 'border-[var(--ink-border-soft)] text-[#4f3923] opacity-85 hover:opacity-100'
+                }`}
               >
-                <Crown className="h-3.5 w-3.5" />
-                Campanhas
-              </span>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setDmTab('mesa')}
-                  style={BOOK_TAB_STYLE}
-                  className={`inline-flex items-center gap-1.5 border border-b-0 px-4 py-1.5 font-serif italic text-xs font-bold transition-transform cursor-pointer ${
-                    dmTab === 'mesa'
-                      ? 'border-[var(--ink-border)] text-[var(--ink-accent)] translate-y-[1px] shadow-md'
-                      : 'border-[var(--ink-border-soft)] text-[#4f3923] opacity-85 hover:opacity-100'
-                  }`}
-                >
-                  <Dices className="h-3.5 w-3.5" />
-                  Mesa ({rolls.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDmTab('combat')}
-                  style={BOOK_TAB_STYLE}
-                  className={`inline-flex items-center gap-1.5 border border-b-0 px-4 py-1.5 font-serif italic text-xs font-bold transition-transform cursor-pointer ${
-                    dmTab === 'combat'
-                      ? 'border-[var(--ink-border)] text-[var(--ink-accent)] translate-y-[1px] shadow-md'
-                      : 'border-[var(--ink-border-soft)] text-[#4f3923] opacity-85 hover:opacity-100'
-                  }`}
-                >
-                  <Swords className="h-3.5 w-3.5" />
-                  Combate
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDmTab('party')}
-                  style={BOOK_TAB_STYLE}
-                  className={`inline-flex items-center gap-1.5 border border-b-0 px-4 py-1.5 font-serif italic text-xs font-bold transition-transform cursor-pointer ${
-                    dmTab === 'party'
-                      ? 'border-[var(--ink-border)] text-[var(--ink-accent)] translate-y-[1px] shadow-md'
-                      : 'border-[var(--ink-border-soft)] text-[#4f3923] opacity-85 hover:opacity-100'
-                  }`}
-                >
-                  <Users className="h-3.5 w-3.5" />
-                  Grupo ({members.length})
-                </button>
-              </>
-            )}
-          </div>
+                <Dices className="h-3.5 w-3.5" />
+                Mesa ({rolls.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setDmTab('combat')}
+                style={BOOK_TAB_STYLE}
+                className={`inline-flex items-center gap-1.5 border border-b-0 px-4 py-1.5 font-serif italic text-xs font-bold transition-transform cursor-pointer ${
+                  dmTab === 'combat'
+                    ? 'border-[var(--ink-border)] text-[var(--ink-accent)] translate-y-[1px] shadow-md'
+                    : 'border-[var(--ink-border-soft)] text-[#4f3923] opacity-85 hover:opacity-100'
+                }`}
+              >
+                <Swords className="h-3.5 w-3.5" />
+                Combate
+              </button>
+              <button
+                type="button"
+                onClick={() => setDmTab('party')}
+                style={BOOK_TAB_STYLE}
+                className={`inline-flex items-center gap-1.5 border border-b-0 px-4 py-1.5 font-serif italic text-xs font-bold transition-transform cursor-pointer ${
+                  dmTab === 'party'
+                    ? 'border-[var(--ink-border)] text-[var(--ink-accent)] translate-y-[1px] shadow-md'
+                    : 'border-[var(--ink-border-soft)] text-[#4f3923] opacity-85 hover:opacity-100'
+                }`}
+              >
+                <Users className="h-3.5 w-3.5" />
+                Grupo ({members.length})
+              </button>
+            </div>
 
-          <div className="flex items-end gap-1.5">
-            {campaignCode && (
+            <div className="flex items-end gap-1.5">
               <button
                 type="button"
                 onClick={onBackToLobby}
@@ -821,18 +809,18 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Campanhas
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onBackToPortal}
-              style={BOOK_TAB_STYLE}
-              className="inline-flex items-center gap-1 border border-b-0 border-[var(--ink-border-soft)] px-3.5 py-1.5 font-serif italic text-xs font-semibold text-[#4f3923] opacity-85 hover:opacity-100 hover:text-[var(--ink-accent)] cursor-pointer"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Tomos
-            </button>
-          </div>
-        </nav>
+              <button
+                type="button"
+                onClick={onBackToPortal}
+                style={BOOK_TAB_STYLE}
+                className="inline-flex items-center gap-1 border border-b-0 border-[var(--ink-border-soft)] px-3.5 py-1.5 font-serif italic text-xs font-semibold text-[#4f3923] opacity-85 hover:opacity-100 hover:text-[var(--ink-accent)] cursor-pointer"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Início
+              </button>
+            </div>
+          </nav>
+        )}
 
         {/* Corpo físico do livro aberto */}
         <div
