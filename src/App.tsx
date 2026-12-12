@@ -106,7 +106,7 @@ export const App: React.FC = () => {
   }, [sendRollToCampaign]);
 
   // Inicializa o cliente Supabase imediatamente quando há callback OAuth (?code= ou #access_token=)
-  // e redireciona de volta ao Escudo do Mestre sem perder a sessão.
+  // e redireciona uma única vez de volta ao Escudo do Mestre sem perder a sessão.
   useEffect(() => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
@@ -116,31 +116,41 @@ export const App: React.FC = () => {
     if (!hasOAuthParams) return;
 
     const returnTarget = consumeOAuthReturnRoute();
+    let handled = false;
+    let subscription: { unsubscribe: () => void } | null = null;
+
+    const finalizeOAuthReturn = () => {
+      if (handled) return;
+      handled = true;
+      subscription?.unsubscribe();
+      subscription = null;
+
+      if (window.location.search.includes('code=')) {
+        const cleanUrl = `${window.location.pathname}${
+          returnTarget === 'dm' ? '#/mestre' : window.location.hash || '#/mestre'
+        }`;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+      if (returnTarget === 'dm') {
+        navigate({ kind: 'dm' });
+      }
+    };
+
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (session?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
-        if (window.location.search.includes('code=')) {
-          const cleanUrl = `${window.location.pathname}${
-            returnTarget === 'dm' ? '#/mestre' : window.location.hash || '#/mestre'
-          }`;
-          window.history.replaceState({}, document.title, cleanUrl);
-        }
-        if (returnTarget === 'dm') {
-          navigate({ kind: 'dm' });
-        }
+        finalizeOAuthReturn();
       }
     });
+    subscription = data.subscription;
 
     void supabase.auth.getSession().then(({ data: sessionData }) => {
-      if (sessionData.session?.user && returnTarget === 'dm') {
-        if (window.location.search.includes('code=')) {
-          window.history.replaceState({}, document.title, `${window.location.pathname}#/mestre`);
-        }
-        navigate({ kind: 'dm' });
+      if (sessionData.session?.user) {
+        finalizeOAuthReturn();
       }
     });
 
     return () => {
-      data.subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, [navigate]);
 
