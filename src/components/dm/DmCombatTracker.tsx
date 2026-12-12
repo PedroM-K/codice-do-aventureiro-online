@@ -289,7 +289,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
       </form>
 
       {/* Lista de Iniciativa */}
-      <div className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+      <div className="flex-1 space-y-1.5 overflow-y-auto antique-scrollbar pr-0.5">
         {combatState.combatants.length === 0 ? (
           <div className="rounded-[4px] border border-dashed border-[#8c6b48]/40 bg-[#f6ebd4]/50 p-4 text-center font-serif text-xs italic text-[#5e442c]">
             Nenhum combatente na ordem ainda. Puxe os jogadores da campanha ou adicione monstros acima.

@@ -139,7 +139,7 @@ export const DmSheetInspectorModal: React.FC<DmSheetInspectorModalProps> = ({
         </div>
 
         {/* Conteúdo da Ficha */}
-        <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-8">
+        <div className="flex-1 overflow-y-auto antique-scrollbar px-4 py-5 sm:px-8">
           <div className="mx-auto max-w-4xl">
             {activeTab === 'profile' && (
               <ProfileTab

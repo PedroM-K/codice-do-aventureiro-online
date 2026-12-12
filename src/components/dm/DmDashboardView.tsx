@@ -568,10 +568,10 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
     if (!campaignCode) {
       return (
         <div className="grid h-full grid-cols-2">
-          <div className="h-full overflow-y-auto pl-7 pr-8 py-6 custom-scrollbar">
+          <div className="h-full overflow-y-auto pl-7 pr-8 py-6 antique-scrollbar">
             {renderLobbyLeftPage()}
           </div>
-          <div className="h-full overflow-y-auto pl-8 pr-7 py-6 custom-scrollbar">
+          <div className="h-full overflow-y-auto pl-8 pr-7 py-6 antique-scrollbar">
             {renderLobbyRightPage()}
           </div>
         </div>
@@ -610,7 +610,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
     if (dmTab === 'party') {
       return (
         <div className="grid h-full grid-cols-2">
-          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 custom-scrollbar ink-multiply">
+          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 antique-scrollbar ink-multiply">
             {renderCampaignHeaderBar()}
             {members.length === 0 ? (
               renderEmptyParty()
@@ -628,7 +628,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
               </div>
             )}
           </div>
-          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 custom-scrollbar ink-multiply">
+          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 antique-scrollbar ink-multiply">
             <h2 className="mb-3 border-b border-[var(--ink-border-soft)]/80 pb-1.5 font-calligraphy text-2xl text-[var(--ink-accent)]">
               Grupo (Fólio II)
             </h2>
@@ -657,7 +657,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
     if (dmTab === 'combat') {
       return (
         <div className="grid h-full grid-cols-2">
-          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 custom-scrollbar ink-multiply">
+          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 antique-scrollbar ink-multiply">
             {renderCampaignHeaderBar()}
             <h2 className="mb-2.5 font-calligraphy text-2xl text-[var(--ink-accent)]">
               Iniciativa & Turnos
@@ -668,7 +668,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
               onUpdateCombat={(updater) => void updateCombatState(updater)}
             />
           </div>
-          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 custom-scrollbar ink-multiply">
+          <div className="h-full overflow-y-auto pl-7 pr-7 py-5 antique-scrollbar ink-multiply">
             <h2 className="mb-3 border-b border-[var(--ink-border-soft)]/80 pb-1.5 font-calligraphy text-2xl text-[var(--ink-accent)]">
               Aventureiros em Combate
             </h2>
@@ -695,7 +695,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
     // Aba padrão 'mesa': Jogadores à esquerda + Rolagens da Mesa à direita
     return (
       <div className="grid h-full grid-cols-2">
-        <div className="h-full overflow-y-auto pl-7 pr-7 py-5 custom-scrollbar ink-multiply">
+        <div className="h-full overflow-y-auto pl-7 pr-7 py-5 antique-scrollbar ink-multiply">
           {renderCampaignHeaderBar()}
           {members.length === 0 ? (
             renderEmptyParty()
@@ -713,7 +713,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
             </div>
           )}
         </div>
-        <div className="h-full overflow-y-auto pl-7 pr-7 py-5 custom-scrollbar ink-multiply">
+        <div className="h-full overflow-y-auto pl-7 pr-7 py-5 antique-scrollbar ink-multiply">
           <h2 className="mb-3 border-b border-[var(--ink-border-soft)]/80 pb-1.5 font-calligraphy text-2xl text-[var(--ink-accent)] flex items-center gap-2">
             <Dices className="h-5 w-5" />
             Rolagens da Mesa
