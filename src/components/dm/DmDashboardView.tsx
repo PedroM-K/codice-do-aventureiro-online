@@ -25,6 +25,7 @@ import { useDmCampaign } from '../../hooks/useDmCampaign';
 import { buildCampaignInviteUrl } from '../../hooks/useHashRoute';
 import { getLocalDmSecret } from '../../services/campaignService';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
+import { BaroqueCorner, RightPageBaroqueFrame } from '../common/GrimoireIcons';
 import { DmPlayerCard } from './DmPlayerCard';
 import { DmSheetInspectorModal } from './DmSheetInspectorModal';
 import { DmCombatTracker } from './DmCombatTracker';
@@ -37,6 +38,37 @@ interface DmDashboardViewProps {
   onBackToPortal: () => void;
   onNotify: (text: string, type?: 'error' | 'info') => void;
 }
+
+const PARCHMENT_PANEL_STYLE: React.CSSProperties = {
+  backgroundColor: '#e8d7b5',
+  backgroundImage: 'url(./textures/tab-vellum.jpg)',
+  backgroundSize: 'cover',
+  backgroundPosition: 'center',
+};
+
+const OrnateParchmentPanel: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  cornerSize?: number;
+}> = ({ children, className = '', cornerSize = 22 }) => (
+  <section
+    style={PARCHMENT_PANEL_STYLE}
+    className={`relative p-5 sm:p-6 text-[#1c1209] shadow-[0_18px_46px_rgba(0,0,0,0.72)] ${className}`}
+  >
+    <RightPageBaroqueFrame cornerSize={cornerSize} insetPx={5} />
+    <BaroqueCorner
+      position="top-left"
+      size={cornerSize - 2}
+      className="pointer-events-none absolute top-1 left-1 opacity-75 text-[var(--ink-border)]"
+    />
+    <BaroqueCorner
+      position="bottom-right"
+      size={cornerSize - 2}
+      className="pointer-events-none absolute bottom-1 right-1 opacity-75 text-[var(--ink-border)]"
+    />
+    <div className="relative z-10 ink-multiply">{children}</div>
+  </section>
+);
 
 export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
   campaignCode,
@@ -142,181 +174,222 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
       : getLocalDmSecret(activeCampaign.code)
     : null;
 
-  const parchmentCardStyle: React.CSSProperties = {
-    backgroundImage: 'url(./textures/mobile-folio-vellum.jpg)',
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
-  };
-
   return (
     <div
-      className="min-h-screen w-full bg-[#0b0806] text-[#1e160f] pb-10"
+      className="relative min-h-screen w-full overflow-x-clip pb-12 text-[#1c1209]"
       style={{
+        backgroundColor: '#0b0806',
         backgroundImage:
-          'radial-gradient(circle at 50% 0%, rgba(122, 24, 24, 0.22), rgba(11, 8, 6, 0.96) 65%)',
+          'radial-gradient(ellipse at 50% 24%, rgba(46, 28, 16, 0.44) 0%, rgba(11, 8, 6, 0.94) 74%, #060403 100%), url(./textures/wood-desk.jpg)',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
       }}
     >
-      {/* Barra Superior do Escudo do Mestre */}
-      <header className="sticky top-0 z-30 border-b border-[#b48f5a]/35 bg-[#180f09]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {campaignCode ? (
-              <button
-                type="button"
-                onClick={onBackToLobby}
-                className="inline-flex items-center gap-1 rounded-[3px] border border-[#b48f5a]/45 bg-[#2a1a10] px-2.5 py-1.5 font-serif text-xs font-semibold text-[#f3e7cf] hover:bg-[#3c2517]"
-                title="Voltar para minhas campanhas"
-              >
-                <ArrowLeft size={14} />
-                <span className="hidden sm:inline">Campanhas</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onBackToPortal}
-                className="inline-flex items-center gap-1 rounded-[3px] border border-[#b48f5a]/45 bg-[#2a1a10] px-2.5 py-1.5 font-serif text-xs font-semibold text-[#f3e7cf] hover:bg-[#3c2517]"
-              >
-                <ArrowLeft size={14} />
-                Portal
-              </button>
-            )}
+      <div className="pointer-events-none fixed inset-0 bg-[#070504]/55" />
 
-            <div className="flex items-center gap-2 min-w-0">
-              <Crown size={18} className="shrink-0 text-[#d8b173]" />
-              <div className="min-w-0">
-                <h1 className="truncate font-serif text-base font-bold tracking-wide text-[#f6e8cc] sm:text-lg">
-                  {activeCampaign ? activeCampaign.name : 'Escudo do Mestre'}
-                </h1>
-                <div className="flex items-center gap-2 text-[11px] font-serif italic text-[#cbb692]">
-                  {supabaseEnabled ? (
-                    <span className="inline-flex items-center gap-1 text-[#9fd8a9]">
-                      <Wifi size={11} /> Online em tempo real
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[#e8c682]">
-                      <WifiOff size={11} /> Modo local (multi-abas)
-                    </span>
-                  )}
-                  {account?.email && (
-                    <span className="hidden sm:inline">· {account.email}</span>
-                  )}
+      {/* Cabeçalho Ornamentado em Pergaminho (inspirado no menu retrátil do Códice de Bolso) */}
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div
+          style={PARCHMENT_PANEL_STYLE}
+          className="relative mx-auto max-w-7xl border-y-[1.5px] border-x border-[var(--ink-border)] shadow-[0_12px_34px_rgba(0,0,0,0.78)]"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[3px] border border-[var(--ink-border-soft)]/70"
+          />
+          <BaroqueCorner
+            position="top-left"
+            size={18}
+            className="pointer-events-none absolute top-0.5 left-0.5 opacity-80 text-[var(--ink-border)]"
+          />
+          <BaroqueCorner
+            position="top-right"
+            size={18}
+            className="pointer-events-none absolute top-0.5 right-0.5 opacity-80 text-[var(--ink-border)]"
+          />
+          <BaroqueCorner
+            position="bottom-left"
+            size={18}
+            className="pointer-events-none absolute bottom-0.5 left-0.5 opacity-80 text-[var(--ink-border)]"
+          />
+          <BaroqueCorner
+            position="bottom-right"
+            size={18}
+            className="pointer-events-none absolute bottom-0.5 right-0.5 opacity-80 text-[var(--ink-border)]"
+          />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 ink-multiply">
+            {/* Esquerda: Voltar + Título Caligráfico */}
+            <div className="flex items-center gap-3 min-w-0">
+              {campaignCode ? (
+                <button
+                  type="button"
+                  onClick={onBackToLobby}
+                  className="inline-flex items-center gap-1 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/65 px-2.5 py-1 font-serif italic text-xs font-semibold text-[#3a2514] transition-colors hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)] cursor-pointer"
+                  title="Voltar para minhas campanhas"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Campanhas</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onBackToPortal}
+                  className="inline-flex items-center gap-1 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/65 px-2.5 py-1 font-serif italic text-xs font-semibold text-[#3a2514] transition-colors hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)] cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Portal
+                </button>
+              )}
+
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="hidden sm:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--ink-border)] bg-[#f4e8cd]/75 text-[var(--ink-accent)]">
+                  <Crown className="h-4 w-4 stroke-[1.8]" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="truncate font-calligraphy text-[23px] sm:text-[27px] leading-none text-[var(--ink-accent)] tracking-wide">
+                    {activeCampaign ? activeCampaign.name : 'Escudo do Mestre'}
+                  </h1>
+                  <div className="mt-0.5 flex items-center gap-2 font-serif italic text-[11px] text-[#5c462e]">
+                    {supabaseEnabled ? (
+                      <span className="inline-flex items-center gap-1 text-[#1c5937] font-semibold">
+                        <Wifi className="h-3 w-3" /> Online em tempo real
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[#7a4b14] font-semibold">
+                        <WifiOff className="h-3 w-3" /> Modo local (multi-abas)
+                      </span>
+                    )}
+                    {account?.email && (
+                      <span className="hidden sm:inline">· {account.email}</span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {activeCampaign && (
-              <>
+            {/* Direita: Código, Convite e Portal */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activeCampaign && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void copyText(activeCampaign.code, 'code', 'Código da campanha')
+                    }
+                    className="inline-flex items-center gap-1.5 border border-[var(--ink-border)] bg-[#f4e8cd]/75 px-2.5 py-1 font-ink-num text-xs font-bold tracking-[0.16em] text-[var(--ink-accent)] transition-colors hover:bg-[#efe0c0] cursor-pointer"
+                    title="Copiar código da campanha"
+                  >
+                    {copiedId === 'code' ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    {activeCampaign.code}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void copyText(
+                        buildCampaignInviteUrl(activeCampaign.code),
+                        'invite',
+                        'Link de convite'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-3 py-1 font-serif italic text-xs font-semibold text-[#f7ecd7] shadow-sm transition-opacity hover:opacity-90 cursor-pointer"
+                  >
+                    {copiedId === 'invite' ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Link2 className="h-3.5 w-3.5" />
+                    )}
+                    <span className="hidden sm:inline">Copiar Convite</span>
+                    <span className="sm:hidden">Link</span>
+                  </button>
+                </>
+              )}
+
+              {campaignCode && (
                 <button
                   type="button"
-                  onClick={() =>
-                    void copyText(activeCampaign.code, 'code', 'Código da campanha')
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#d8b173]/60 bg-[#321e12] px-2.5 py-1.5 font-mono text-xs font-bold tracking-widest text-[#f6e8cc] hover:bg-[#462a19]"
-                  title="Copiar código da campanha"
+                  onClick={onBackToPortal}
+                  className="border border-[var(--ink-border-soft)] bg-[#f4e8cd]/55 px-2.5 py-1 font-serif italic text-xs font-semibold text-[#4a331d] transition-colors hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)] cursor-pointer"
                 >
-                  {copiedId === 'code' ? <Check size={13} /> : <Copy size={13} />}
-                  {activeCampaign.code}
+                  Portal
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    void copyText(
-                      buildCampaignInviteUrl(activeCampaign.code),
-                      'invite',
-                      'Link de convite'
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#b48f5a]/50 bg-[#7a1818] px-2.5 py-1.5 font-serif text-xs font-semibold text-[#fdf7ea] hover:bg-[#611313]"
-                >
-                  {copiedId === 'invite' ? <Check size={13} /> : <Link2 size={13} />}
-                  <span className="hidden sm:inline">Copiar Convite</span>
-                  <span className="sm:hidden">Link</span>
-                </button>
-              </>
-            )}
-
-            {campaignCode && (
-              <button
-                type="button"
-                onClick={onBackToPortal}
-                className="rounded-[3px] border border-[#b48f5a]/35 bg-[#23150d] px-2.5 py-1.5 font-serif text-xs text-[#d9c7a7] hover:bg-[#332014]"
-              >
-                Portal
-              </button>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </header>
 
       {/* Conteúdo Principal */}
-      <main className="mx-auto max-w-7xl px-3 pt-5 sm:px-6">
+      <main className="relative z-10 mx-auto max-w-7xl px-3 pt-5 sm:px-6 sm:pt-6">
         {!campaignCode ? (
           /* ================= LOBBY DO MESTRE ================= */
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Coluna Esquerda: Criar & Listar Campanhas */}
-            <div className="space-y-5 lg:col-span-7">
+            <div className="space-y-6 lg:col-span-7">
               {/* Criar Nova Campanha */}
-              <section
-                className="rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]"
-                style={parchmentCardStyle}
-              >
-                <div className="mb-3 flex items-center gap-2 border-b border-[#8c6b48]/40 pb-2">
-                  <Plus size={17} className="text-[#7a1818]" />
-                  <h2 className="font-serif text-lg font-bold text-[#2b190d]">
+              <OrnateParchmentPanel>
+                <div className="mb-3 flex items-center gap-2 border-b border-[var(--ink-border-soft)]/75 pb-2">
+                  <Plus className="h-4 w-4 text-[var(--ink-accent)]" />
+                  <h2 className="font-calligraphy text-2xl text-[var(--ink-accent)] leading-tight">
                     Criar Nova Campanha
                   </h2>
                 </div>
-                <p className="mb-3 font-serif text-xs italic text-[#5c432b]">
+                <p className="mb-4 font-serif italic text-[13px] leading-relaxed text-[#4f3923]">
                   Crie uma mesa na hora — sem precisar de cadastro. Você receberá um código
                   curto para os jogadores entrarem e uma chave secreta para recuperar a mesa em
                   outro dispositivo.
                 </p>
-                <form onSubmit={onSubmitCreate} className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="text"
-                    value={newCampaignName}
-                    onChange={(e) => setNewCampaignName(e.target.value)}
-                    placeholder="Ex: A Maldição de Strahd, Mesa de Domingo..."
-                    maxLength={80}
-                    className="flex-1 rounded-[3px] border border-[#8c6b48]/60 bg-[#fdf8ed] px-3 py-2 font-serif text-sm text-[#1e160f] outline-none focus:border-[#7a1818]"
-                  />
+                <form onSubmit={onSubmitCreate} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <div className="flex-1">
+                    <label className="block font-serif italic text-[11px] text-[#5c462e] mb-0.5">
+                      Nome da Campanha
+                    </label>
+                    <input
+                      type="text"
+                      value={newCampaignName}
+                      onChange={(e) => setNewCampaignName(e.target.value)}
+                      placeholder="Ex: A Maldição de Strahd, Mesa de Domingo..."
+                      maxLength={80}
+                      className="w-full border-0 border-b border-[var(--ink-border-soft)] bg-[#f6ecd4]/40 px-2 py-1.5 font-serif text-sm text-[#1c1209] placeholder:italic placeholder:text-[#7c6549]/75 outline-none focus:border-[var(--ink-accent)] transition-colors"
+                    />
+                  </div>
                   <button
                     type="submit"
                     disabled={isBusy || !newCampaignName.trim()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-[3px] border border-[#5d1212] bg-[#7a1818] px-4 py-2 font-serif text-sm font-semibold text-[#fdf7ea] shadow-sm transition-colors hover:bg-[#5e1212] disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-1.5 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-4 py-2 font-serif italic text-sm font-semibold text-[#f7ecd7] shadow-sm transition-opacity hover:opacity-90 disabled:opacity-45 cursor-pointer"
                   >
-                    <Crown size={15} />
+                    <Crown className="h-4 w-4" />
                     Criar Mesa
                   </button>
                 </form>
-              </section>
+              </OrnateParchmentPanel>
 
               {/* Minhas Campanhas */}
-              <section
-                className="rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]"
-                style={parchmentCardStyle}
-              >
-                <div className="mb-3 flex items-center justify-between border-b border-[#8c6b48]/40 pb-2">
+              <OrnateParchmentPanel>
+                <div className="mb-3 flex items-center justify-between border-b border-[var(--ink-border-soft)]/75 pb-2">
                   <div className="flex items-center gap-2">
-                    <Shield size={17} className="text-[#7a1818]" />
-                    <h2 className="font-serif text-lg font-bold text-[#2b190d]">
+                    <Shield className="h-4 w-4 text-[var(--ink-accent)]" />
+                    <h2 className="font-calligraphy text-2xl text-[var(--ink-accent)] leading-tight">
                       Minhas Campanhas
                     </h2>
                   </div>
-                  <span className="font-serif text-xs italic text-[#6b4f34]">
+                  <span className="font-serif italic text-xs text-[#5c462e]">
                     {campaigns.length} {campaigns.length === 1 ? 'mesa' : 'mesas'}
                   </span>
                 </div>
 
                 {isLoading ? (
-                  <p className="py-6 text-center font-serif text-sm italic text-[#5c432b]">
+                  <p className="py-6 text-center font-serif italic text-sm text-[#5c462e]">
                     Carregando campanhas...
                   </p>
                 ) : campaigns.length === 0 ? (
-                  <div className="rounded-[4px] border border-dashed border-[#8c6b48]/50 bg-[#f8efdc]/65 p-6 text-center font-serif text-sm italic text-[#5c432b]">
+                  <div className="border border-dashed border-[var(--ink-border-soft)]/75 bg-[#f4e8cd]/35 p-6 text-center font-serif italic text-sm text-[#5c462e]">
                     Você ainda não criou nenhuma campanha neste navegador. Crie sua primeira
                     mesa acima ou recupere uma existente com a chave secreta.
                   </div>
@@ -325,15 +398,15 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                     {campaigns.map((camp) => (
                       <div
                         key={camp.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#8c6b48]/45 bg-[#faf2e1]/90 px-3.5 py-3"
+                        className="flex flex-wrap items-center justify-between gap-2 border border-[var(--ink-border-soft)]/75 bg-[#f4e8cd]/45 px-3.5 py-2.5"
                       >
                         <div className="min-w-0">
-                          <h3 className="truncate font-serif text-base font-bold text-[#1e160f]">
+                          <h3 className="truncate font-serif text-base font-bold text-[#1c1209]">
                             {camp.name}
                           </h3>
-                          <p className="font-serif text-xs text-[#5c432b]">
+                          <p className="font-serif italic text-xs text-[#5c462e]">
                             Código:{' '}
-                            <span className="font-mono font-bold tracking-wider text-[#7a1818]">
+                            <span className="font-ink-num not-italic font-bold tracking-[0.14em] text-[var(--ink-accent)]">
                               {camp.code}
                             </span>
                           </p>
@@ -343,9 +416,9 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onOpenCampaign(camp.code)}
-                            className="inline-flex items-center gap-1 rounded-[3px] bg-[#7a1818] px-3 py-1.5 font-serif text-xs font-semibold text-[#fdf7ea] hover:bg-[#5e1212]"
+                            className="inline-flex items-center gap-1 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-3 py-1.5 font-serif italic text-xs font-semibold text-[#f7ecd7] hover:opacity-90 cursor-pointer"
                           >
-                            <ExternalLink size={13} />
+                            <ExternalLink className="h-3.5 w-3.5" />
                             Abrir Escudo
                           </button>
                           <button
@@ -357,13 +430,13 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                                 'Link de convite'
                               )
                             }
-                            className="rounded-[3px] border border-[#8c6b48]/50 bg-[#f5e8cc] p-1.5 text-[#3b2514] hover:bg-[#ead8b4]"
+                            className="border border-[var(--ink-border-soft)] bg-[#f4e8cd]/70 p-1.5 text-[#3b2514] hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)] cursor-pointer"
                             title="Copiar link de convite"
                           >
                             {copiedId === `inv-${camp.id}` ? (
-                              <Check size={14} />
+                              <Check className="h-3.5 w-3.5" />
                             ) : (
-                              <Link2 size={14} />
+                              <Link2 className="h-3.5 w-3.5" />
                             )}
                           </button>
                           <button
@@ -377,85 +450,79 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                                 void handleDeleteCampaign(camp.id);
                               }
                             }}
-                            className="rounded-[3px] border border-[#8c2d2d]/40 bg-[#faecec] p-1.5 text-[#7a1818] hover:bg-[#f3d4d4]"
+                            className="border border-[var(--ink-border-soft)] bg-[#f4e8cd]/70 p-1.5 text-[#7a1818] hover:border-[#7a1818] hover:bg-[#7a1818]/10 cursor-pointer"
                             title="Excluir campanha"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
-              </section>
+              </OrnateParchmentPanel>
             </div>
 
             {/* Coluna Direita: Recuperar Chave Secreta & Login Opcional */}
-            <div className="space-y-5 lg:col-span-5">
+            <div className="space-y-6 lg:col-span-5">
               {/* Recuperar Campanha */}
-              <section
-                className="rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]"
-                style={parchmentCardStyle}
-              >
-                <div className="mb-3 flex items-center gap-2 border-b border-[#8c6b48]/40 pb-2">
-                  <KeyRound size={17} className="text-[#7a1818]" />
-                  <h2 className="font-serif text-base font-bold text-[#2b190d]">
-                    Recuperar Mesa em Outro Dispositivo
+              <OrnateParchmentPanel>
+                <div className="mb-3 flex items-center gap-2 border-b border-[var(--ink-border-soft)]/75 pb-2">
+                  <KeyRound className="h-4 w-4 text-[var(--ink-accent)]" />
+                  <h2 className="font-calligraphy text-2xl text-[var(--ink-accent)] leading-tight">
+                    Recuperar Mesa
                   </h2>
                 </div>
-                <p className="mb-3 font-serif text-xs italic text-[#5c432b]">
+                <p className="mb-3.5 font-serif italic text-[13px] leading-relaxed text-[#4f3923]">
                   Informe o código da campanha e a Chave Secreta do Mestre para assumir o
-                  controle da mesa neste navegador.
+                  controle da mesa em outro dispositivo.
                 </p>
-                <form onSubmit={onSubmitRecover} className="space-y-2">
+                <form onSubmit={onSubmitRecover} className="space-y-3">
                   <input
                     type="text"
                     value={recoverCode}
                     onChange={(e) => setRecoverCode(e.target.value.toUpperCase())}
                     placeholder="Código da campanha (ex: DRAG42)"
-                    className="w-full rounded-[3px] border border-[#8c6b48]/60 bg-[#fdf8ed] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[#1e160f] outline-none focus:border-[#7a1818]"
+                    className="w-full border-0 border-b border-[var(--ink-border-soft)] bg-[#f6ecd4]/40 px-2 py-1.5 font-ink-num text-xs uppercase tracking-[0.14em] text-[#1c1209] placeholder:font-serif placeholder:italic placeholder:normal-case placeholder:tracking-normal placeholder:text-[#7c6549]/75 outline-none focus:border-[var(--ink-accent)]"
                   />
                   <input
                     type="text"
                     value={recoverSecret}
                     onChange={(e) => setRecoverSecret(e.target.value.toUpperCase())}
                     placeholder="Chave Secreta (ex: MESTRE-XXXX-XXXX)"
-                    className="w-full rounded-[3px] border border-[#8c6b48]/60 bg-[#fdf8ed] px-3 py-2 font-mono text-xs uppercase tracking-wider text-[#1e160f] outline-none focus:border-[#7a1818]"
+                    className="w-full border-0 border-b border-[var(--ink-border-soft)] bg-[#f6ecd4]/40 px-2 py-1.5 font-ink-num text-xs uppercase tracking-[0.12em] text-[#1c1209] placeholder:font-serif placeholder:italic placeholder:normal-case placeholder:tracking-normal placeholder:text-[#7c6549]/75 outline-none focus:border-[var(--ink-accent)]"
                   />
                   <button
                     type="submit"
                     disabled={isBusy || !recoverCode.trim() || !recoverSecret.trim()}
-                    className="w-full rounded-[3px] border border-[#7a5a3a] bg-[#362214] px-3 py-2 font-serif text-xs font-semibold text-[#f6e8cc] hover:bg-[#492e1b] disabled:opacity-50"
+                    className="w-full border border-[var(--ink-border)] bg-[#f4e8cd]/75 px-3 py-2 font-serif italic text-sm font-semibold text-[var(--ink-accent)] transition-colors hover:bg-[var(--ink-accent)] hover:text-[#f7ecd7] disabled:opacity-45 cursor-pointer"
                   >
                     Recuperar Acesso de Mestre
                   </button>
                 </form>
-              </section>
+              </OrnateParchmentPanel>
 
               {/* Conta do Mestre (Opcional) */}
-              <section
-                className="rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]"
-                style={parchmentCardStyle}
-              >
-                <div className="mb-3 flex items-center gap-2 border-b border-[#8c6b48]/40 pb-2">
-                  <LogIn size={17} className="text-[#7a1818]" />
-                  <h2 className="font-serif text-base font-bold text-[#2b190d]">
+              <OrnateParchmentPanel>
+                <div className="mb-3 flex items-center gap-2 border-b border-[var(--ink-border-soft)]/75 pb-2">
+                  <LogIn className="h-4 w-4 text-[var(--ink-accent)]" />
+                  <h2 className="font-calligraphy text-2xl text-[var(--ink-accent)] leading-tight">
                     Conta do Mestre (Opcional)
                   </h2>
                 </div>
 
                 {!supabaseEnabled ? (
-                  <p className="font-serif text-xs leading-relaxed text-[#5c432b]">
+                  <p className="font-serif italic text-[13px] leading-relaxed text-[#4f3923]">
                     No momento o aplicativo está rodando em{' '}
-                    <strong className="text-[#2b190d]">Modo Local (multi-abas)</strong>, ideal
-                    para testar o Escudo do Mestre e a ficha do jogador lado a lado no mesmo
-                    navegador. Para sincronizar entre dispositivos diferentes pela internet e
-                    habilitar login por E-mail ou Google, configure as variáveis do Supabase no
-                    arquivo <code className="font-mono text-[11px]">.env</code>.
+                    <strong className="not-italic text-[#1c1209]">Modo Local (multi-abas)</strong>,
+                    ideal para testar o Escudo do Mestre e a ficha do jogador lado a lado no mesmo
+                    navegador. Para sincronizar pela internet e habilitar login por E-mail ou
+                    Google, configure o Supabase no arquivo{' '}
+                    <code className="font-mono text-[11px] not-italic">.env</code>.
                   </p>
                 ) : account && !account.isAnonymous ? (
                   <div className="space-y-3">
-                    <p className="font-serif text-xs text-[#2b190d]">
+                    <p className="font-serif text-sm text-[#2b190d]">
                       Conectado como <strong>{account.email || 'Conta vinculada'}</strong>. Suas
                       campanhas ficam sincronizadas automaticamente em qualquer dispositivo.
                     </p>
@@ -463,32 +530,32 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                       type="button"
                       onClick={() => void handleSignOut()}
                       disabled={isBusy}
-                      className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#8c2d2d]/50 bg-[#faecec] px-3 py-1.5 font-serif text-xs font-semibold text-[#7a1818] hover:bg-[#f2d4d4]"
+                      className="inline-flex items-center gap-1.5 border border-[var(--ink-border)] bg-[#f4e8cd]/75 px-3 py-1.5 font-serif italic text-xs font-semibold text-[#7a1818] hover:bg-[#7a1818] hover:text-[#f7ecd7] cursor-pointer"
                     >
-                      <LogOut size={13} />
+                      <LogOut className="h-3.5 w-3.5" />
                       Sair da Conta
                     </button>
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <p className="font-serif text-xs italic text-[#5c432b]">
+                    <p className="font-serif italic text-[13px] leading-relaxed text-[#4f3923]">
                       Opcional: vincule um e-mail ou conta Google para acessar suas campanhas em
                       qualquer dispositivo sem depender da chave secreta.
                     </p>
-                    <form onSubmit={onSubmitEmail} className="flex gap-1.5">
+                    <form onSubmit={onSubmitEmail} className="flex gap-2 items-end">
                       <input
                         type="email"
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
                         placeholder="seu@email.com"
-                        className="flex-1 rounded-[3px] border border-[#8c6b48]/60 bg-[#fdf8ed] px-2.5 py-1.5 font-serif text-xs text-[#1e160f] outline-none focus:border-[#7a1818]"
+                        className="flex-1 border-0 border-b border-[var(--ink-border-soft)] bg-[#f6ecd4]/40 px-2 py-1.5 font-serif text-sm text-[#1c1209] placeholder:italic placeholder:text-[#7c6549]/75 outline-none focus:border-[var(--ink-accent)]"
                       />
                       <button
                         type="submit"
                         disabled={isBusy || !emailInput.trim()}
-                        className="inline-flex items-center gap-1 rounded-[3px] bg-[#7a1818] px-3 py-1.5 font-serif text-xs font-semibold text-[#fdf7ea] hover:bg-[#5e1212] disabled:opacity-50"
+                        className="inline-flex items-center gap-1 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-3 py-1.5 font-serif italic text-xs font-semibold text-[#f7ecd7] hover:opacity-90 disabled:opacity-45 cursor-pointer"
                       >
-                        <Mail size={13} />
+                        <Mail className="h-3.5 w-3.5" />
                         Enviar Link
                       </button>
                     </form>
@@ -496,13 +563,13 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                       type="button"
                       onClick={() => void handleSignInGoogle()}
                       disabled={isBusy}
-                      className="w-full rounded-[3px] border border-[#8c6b48]/60 bg-[#faf2e1] px-3 py-2 font-serif text-xs font-semibold text-[#2b190d] hover:bg-[#efe0c0] disabled:opacity-50"
+                      className="w-full border border-[var(--ink-border-soft)] bg-[#f4e8cd]/70 px-3 py-2 font-serif italic text-sm font-semibold text-[#2b190d] transition-colors hover:border-[var(--ink-border)] hover:bg-[#efe0c0] disabled:opacity-45 cursor-pointer"
                     >
                       Continuar com Google
                     </button>
                   </div>
                 )}
-              </section>
+              </OrnateParchmentPanel>
             </div>
           </div>
         ) : isLoading ? (
@@ -510,127 +577,133 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
             Abrindo o Escudo do Mestre...
           </div>
         ) : !activeCampaign ? (
-          <div
-            className="mx-auto max-w-lg rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-6 text-center shadow-2xl"
-            style={parchmentCardStyle}
-          >
-            <h2 className="font-serif text-xl font-bold text-[#7a1818]">
+          <OrnateParchmentPanel className="mx-auto max-w-lg text-center">
+            <h2 className="font-calligraphy text-3xl text-[var(--ink-accent)]">
               Campanha não encontrada
             </h2>
-            <p className="mt-2 font-serif text-sm text-[#4a3420]">
+            <p className="mt-2 font-serif italic text-sm text-[#4a3420]">
               Não encontramos nenhuma campanha com o código{' '}
-              <span className="font-mono font-bold">{campaignCode}</span>.
+              <span className="font-ink-num not-italic font-bold text-[var(--ink-accent)]">
+                {campaignCode}
+              </span>
+              .
             </p>
             <button
               type="button"
               onClick={onBackToLobby}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-[3px] bg-[#7a1818] px-4 py-2 font-serif text-sm font-semibold text-[#fdf7ea] hover:bg-[#5e1212]"
+              className="mt-5 inline-flex items-center gap-1.5 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-4 py-2 font-serif italic text-sm font-semibold text-[#f7ecd7] hover:opacity-90 cursor-pointer"
             >
-              <ArrowLeft size={15} />
+              <ArrowLeft className="h-4 w-4" />
               Voltar para Campanhas
             </button>
-          </div>
+          </OrnateParchmentPanel>
         ) : (
           /* ================= PAINEL AO VIVO DA CAMPANHA ================= */
-          <div className="space-y-4">
+          <div className="space-y-5">
             {/* Faixa de Ações do Grupo & Chave Secreta */}
+            <OrnateParchmentPanel className="!p-3.5 sm:!px-5 sm:!py-3" cornerSize={18}>
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 font-serif text-sm font-bold text-[#2b190d]">
+                    <Users className="h-4 w-4 text-[var(--ink-accent)]" />
+                    {members.length}{' '}
+                    {members.length === 1 ? 'jogador na mesa' : 'jogadores na mesa'}
+                  </span>
+
+                  {currentSavedSecret && (
+                    <div className="flex items-center gap-1.5 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/65 px-2.5 py-1">
+                      <KeyRound className="h-3.5 w-3.5 text-[var(--ink-accent)]" />
+                      <span className="font-serif italic text-[11px] text-[#5c462e]">Chave:</span>
+                      <span className="font-ink-num text-[11px] font-bold text-[#1c1209]">
+                        {showSecretKey ? currentSavedSecret : 'MESTRE-••••-••••'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowSecretKey((v) => !v)}
+                        className="font-serif italic text-[11px] underline text-[var(--ink-accent)] cursor-pointer"
+                      >
+                        {showSecretKey ? 'Ocultar' : 'Mostrar'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void copyText(currentSavedSecret, 'secret', 'Chave Secreta do Mestre')
+                        }
+                        className="p-0.5 text-[#5c462e] hover:text-[var(--ink-accent)] cursor-pointer"
+                        title="Copiar Chave Secreta"
+                      >
+                        {copiedId === 'secret' ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void applyGroupRest('short')}
+                    disabled={isBusy || members.length === 0}
+                    className="inline-flex items-center gap-1.5 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/70 px-3 py-1 font-serif italic text-xs font-semibold text-[#5a3c12] hover:border-[var(--ink-border)] hover:bg-[#efe0c0] disabled:opacity-40 cursor-pointer"
+                  >
+                    <Sun className="h-3.5 w-3.5" />
+                    Descanso Curto (Grupo)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void applyGroupRest('long')}
+                    disabled={isBusy || members.length === 0}
+                    className="inline-flex items-center gap-1.5 border border-[#5f4378]/50 bg-[#efe6f7]/75 px-3 py-1 font-serif italic text-xs font-semibold text-[#472b61] hover:border-[#472b61] hover:bg-[#e5d6f4] disabled:opacity-40 cursor-pointer"
+                  >
+                    <Moon className="h-3.5 w-3.5" />
+                    Descanso Longo (Grupo)
+                  </button>
+                </div>
+              </div>
+            </OrnateParchmentPanel>
+
+            {/* Seletor de Seções no Mobile (estilo marca-páginas em pergaminho) */}
             <div
-              className="flex flex-wrap items-center justify-between gap-2 rounded-[5px] border border-[#7a5a3a] bg-[#f3e7cf] px-3.5 py-2.5 shadow-md"
-              style={parchmentCardStyle}
+              style={PARCHMENT_PANEL_STYLE}
+              className="grid grid-cols-3 divide-x divide-[var(--ink-border-soft)]/70 border border-[var(--ink-border)] shadow-md lg:hidden"
             >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 font-serif text-xs font-bold text-[#2b190d]">
-                  <Users size={14} className="text-[#7a1818]" />
-                  {members.length}{' '}
-                  {members.length === 1 ? 'jogador na mesa' : 'jogadores na mesa'}
-                </span>
-
-                {currentSavedSecret && (
-                  <div className="flex items-center gap-1.5 rounded-[3px] border border-[#8c6b48]/45 bg-[#faf1dc] px-2 py-1">
-                    <KeyRound size={12} className="text-[#7a1818]" />
-                    <span className="font-serif text-[11px] text-[#5c432b]">Chave:</span>
-                    <span className="font-mono text-[11px] font-bold text-[#2b190d]">
-                      {showSecretKey ? currentSavedSecret : 'MESTRE-••••-••••'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowSecretKey((v) => !v)}
-                      className="font-serif text-[11px] underline text-[#7a1818]"
-                    >
-                      {showSecretKey ? 'Ocultar' : 'Mostrar'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void copyText(currentSavedSecret, 'secret', 'Chave Secreta do Mestre')
-                      }
-                      className="rounded p-0.5 text-[#5c432b] hover:text-[#7a1818]"
-                      title="Copiar Chave Secreta"
-                    >
-                      {copiedId === 'secret' ? <Check size={12} /> : <Copy size={12} />}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => void applyGroupRest('short')}
-                  disabled={isBusy || members.length === 0}
-                  className="inline-flex items-center gap-1 rounded-[3px] border border-[#8c6b48]/55 bg-[#f7ecd7] px-2.5 py-1.5 font-serif text-xs font-semibold text-[#5a3c12] hover:bg-[#ebdab8] disabled:opacity-40"
-                >
-                  <Sun size={13} />
-                  Descanso Curto (Grupo)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void applyGroupRest('long')}
-                  disabled={isBusy || members.length === 0}
-                  className="inline-flex items-center gap-1 rounded-[3px] border border-[#5f4378]/50 bg-[#efe6f7] px-2.5 py-1.5 font-serif text-xs font-semibold text-[#472b61] hover:bg-[#e3d3f2] disabled:opacity-40"
-                >
-                  <Moon size={13} />
-                  Descanso Longo (Grupo)
-                </button>
-              </div>
-            </div>
-
-            {/* Seletor de Seções no Mobile */}
-            <div className="grid grid-cols-3 gap-1.5 lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileSection('players')}
-                className={`inline-flex items-center justify-center gap-1 rounded-[4px] border px-2 py-2 font-serif text-xs font-bold ${
+                className={`inline-flex items-center justify-center gap-1 px-2 py-2 font-serif italic text-xs font-bold transition-colors cursor-pointer ${
                   mobileSection === 'players'
-                    ? 'border-[#d8b173] bg-[#7a1818] text-[#fdf7ea]'
-                    : 'border-[#7a5a3a]/60 bg-[#25160e] text-[#e6d5b8]'
+                    ? 'bg-[var(--ink-accent)] text-[#f7ecd7]'
+                    : 'text-[#3b2514] hover:text-[var(--ink-accent)]'
                 }`}
               >
-                <Users size={13} />
+                <Users className="h-3.5 w-3.5" />
                 Jogadores ({members.length})
               </button>
               <button
                 type="button"
                 onClick={() => setMobileSection('rolls')}
-                className={`inline-flex items-center justify-center gap-1 rounded-[4px] border px-2 py-2 font-serif text-xs font-bold ${
+                className={`inline-flex items-center justify-center gap-1 px-2 py-2 font-serif italic text-xs font-bold transition-colors cursor-pointer ${
                   mobileSection === 'rolls'
-                    ? 'border-[#d8b173] bg-[#7a1818] text-[#fdf7ea]'
-                    : 'border-[#7a5a3a]/60 bg-[#25160e] text-[#e6d5b8]'
+                    ? 'bg-[var(--ink-accent)] text-[#f7ecd7]'
+                    : 'text-[#3b2514] hover:text-[var(--ink-accent)]'
                 }`}
               >
-                <Dices size={13} />
+                <Dices className="h-3.5 w-3.5" />
                 Rolagens ({rolls.length})
               </button>
               <button
                 type="button"
                 onClick={() => setMobileSection('combat')}
-                className={`inline-flex items-center justify-center gap-1 rounded-[4px] border px-2 py-2 font-serif text-xs font-bold ${
+                className={`inline-flex items-center justify-center gap-1 px-2 py-2 font-serif italic text-xs font-bold transition-colors cursor-pointer ${
                   mobileSection === 'combat'
-                    ? 'border-[#d8b173] bg-[#7a1818] text-[#fdf7ea]'
-                    : 'border-[#7a5a3a]/60 bg-[#25160e] text-[#e6d5b8]'
+                    ? 'bg-[var(--ink-accent)] text-[#f7ecd7]'
+                    : 'text-[#3b2514] hover:text-[var(--ink-accent)]'
                 }`}
               >
-                <Swords size={13} />
+                <Swords className="h-3.5 w-3.5" />
                 Combate
               </button>
             </div>
@@ -644,24 +717,21 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                 }`}
               >
                 {members.length === 0 ? (
-                  <div
-                    className="rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-8 text-center shadow-lg"
-                    style={parchmentCardStyle}
-                  >
-                    <Users size={34} className="mx-auto mb-3 text-[#7a1818]/75" />
-                    <h3 className="font-serif text-xl font-bold text-[#2b190d]">
+                  <OrnateParchmentPanel className="text-center !py-10">
+                    <Users className="mx-auto mb-3 h-9 w-9 text-[var(--ink-accent)]/75" />
+                    <h3 className="font-calligraphy text-3xl text-[var(--ink-accent)]">
                       Aguardando aventureiros entrarem na mesa
                     </h3>
-                    <p className="mx-auto mt-2 max-w-md font-serif text-sm text-[#5c432b]">
+                    <p className="mx-auto mt-2 max-w-md font-serif italic text-sm leading-relaxed text-[#4f3923]">
                       Compartilhe o código{' '}
-                      <span className="font-mono font-bold text-[#7a1818]">
+                      <span className="font-ink-num not-italic font-bold tracking-wider text-[var(--ink-accent)]">
                         {activeCampaign.code}
                       </span>{' '}
                       ou o link de convite com os jogadores. Assim que eles entrarem pelo
-                      botão <strong>Mesa Online</strong> na ficha, os cartões aparecerão aqui
-                      ao vivo.
+                      botão <strong className="not-italic text-[#1c1209]">Mesa Online</strong> na
+                      ficha, os cartões aparecerão aqui ao vivo.
                     </p>
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    <div className="mt-5 flex flex-wrap justify-center gap-2">
                       <button
                         type="button"
                         onClick={() =>
@@ -671,13 +741,13 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                             'Link de convite'
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#7a1818] px-4 py-2 font-serif text-sm font-semibold text-[#fdf7ea] hover:bg-[#5e1212]"
+                        className="inline-flex items-center gap-1.5 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-4 py-2 font-serif italic text-sm font-semibold text-[#f7ecd7] hover:opacity-90 cursor-pointer"
                       >
-                        <Link2 size={15} />
+                        <Link2 className="h-4 w-4" />
                         Copiar Link de Convite
                       </button>
                     </div>
-                  </div>
+                  </OrnateParchmentPanel>
                 ) : (
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {members.map((member) => (
@@ -699,34 +769,31 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                   mobileSection !== 'players' ? 'block' : 'hidden lg:block'
                 }`}
               >
-                <div
-                  className="flex flex-col rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] p-4 shadow-lg lg:sticky lg:top-20"
-                  style={parchmentCardStyle}
-                >
+                <OrnateParchmentPanel className="lg:sticky lg:top-24 !p-4 sm:!p-5" cornerSize={20}>
                   {/* Abas desktop */}
-                  <div className="mb-3 hidden grid-cols-2 gap-1.5 border-b border-[#8c6b48]/40 pb-2.5 lg:grid">
+                  <div className="mb-3 hidden grid-cols-2 divide-x divide-[var(--ink-border-soft)]/70 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/55 lg:grid">
                     <button
                       type="button"
                       onClick={() => setRightPanelTab('rolls')}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 font-serif text-xs font-bold transition-colors ${
+                      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 font-serif italic text-xs font-bold transition-colors cursor-pointer ${
                         rightPanelTab === 'rolls'
-                          ? 'border-[#7a1818] bg-[#7a1818] text-[#fdf7ea]'
-                          : 'border-[#8c6b48]/45 bg-[#f7ecd7] text-[#3c2716] hover:bg-[#ebdab8]'
+                          ? 'bg-[var(--ink-accent)] text-[#f7ecd7]'
+                          : 'text-[#3c2716] hover:text-[var(--ink-accent)]'
                       }`}
                     >
-                      <Dices size={13} />
+                      <Dices className="h-3.5 w-3.5" />
                       Rolagens ({rolls.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setRightPanelTab('combat')}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-[3px] border px-2.5 py-1.5 font-serif text-xs font-bold transition-colors ${
+                      className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 font-serif italic text-xs font-bold transition-colors cursor-pointer ${
                         rightPanelTab === 'combat'
-                          ? 'border-[#7a1818] bg-[#7a1818] text-[#fdf7ea]'
-                          : 'border-[#8c6b48]/45 bg-[#f7ecd7] text-[#3c2716] hover:bg-[#ebdab8]'
+                          ? 'bg-[var(--ink-accent)] text-[#f7ecd7]'
+                          : 'text-[#3c2716] hover:text-[var(--ink-accent)]'
                       }`}
                     >
-                      <Swords size={13} />
+                      <Swords className="h-3.5 w-3.5" />
                       Combate
                     </button>
                   </div>
@@ -766,7 +833,7 @@ export const DmDashboardView: React.FC<DmDashboardViewProps> = ({
                       onUpdateCombat={(updater) => void updateCombatState(updater)}
                     />
                   </div>
-                </div>
+                </OrnateParchmentPanel>
               </aside>
             </div>
           </div>
