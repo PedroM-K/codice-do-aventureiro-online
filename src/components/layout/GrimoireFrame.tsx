@@ -758,17 +758,23 @@ export const GrimoireFrame: React.FC<GrimoireFrameProps> = React.memo(({
 
                         {/* Ações claras em faixa manuscrita */}
                         <div className="grid grid-cols-5 divide-x divide-[var(--ink-border-soft)]/50 pt-1.5">
-                          {onReturnToCover && (
+                          {(bookActions?.onReturnToPortal || onReturnToCover) && (
                             <button
                               type="button"
                               onClick={() => {
                                 setIsMobileHeaderOpen(false);
-                                onReturnToCover();
+                                if (bookActions?.onReturnToPortal) {
+                                  bookActions.onReturnToPortal();
+                                } else {
+                                  onReturnToCover?.();
+                                }
                               }}
                               className="flex flex-col items-center justify-center gap-0.5 py-1 text-[#3b2816] hover:text-[var(--ink-accent)] active:scale-95 transition-all cursor-pointer"
                             >
                               <BookOpen className="h-4 w-4 text-[var(--ink-accent)]" />
-                              <span className="font-serif italic text-[10.5px] font-semibold">Capa</span>
+                              <span className="font-serif italic text-[10.5px] font-semibold">
+                                {bookActions?.onReturnToPortal ? 'Início' : 'Capa'}
+                              </span>
                             </button>
                           )}
 

@@ -260,6 +260,7 @@ export const App: React.FC = () => {
       sheetCount: sheets.length,
       isOnlineConnected: Boolean(activeLink),
       onlineCampaignCode: activeLink?.campaignCode,
+      onReturnToPortal: () => navigate({ kind: 'portal' }),
       onOpenSheetDrawer: () => openDrawer('sheets'),
       onOpenColors: () => openDrawer('appearance'),
       onOpenOnlineModal: () => {
@@ -278,6 +279,7 @@ export const App: React.FC = () => {
       syncStatus,
       sheets.length,
       activeLink,
+      navigate,
       openDrawer,
       openLegalModal,
       exportActiveSheet,

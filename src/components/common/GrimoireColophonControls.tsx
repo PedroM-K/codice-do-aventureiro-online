@@ -1,9 +1,10 @@
 import React, { useRef } from 'react';
-import { BookOpen, Download, Palette, Scale, Upload, Wifi } from 'lucide-react';
+import { ArrowLeft, BookOpen, Download, Palette, Scale, Upload, Wifi } from 'lucide-react';
 
 export interface GrimoireBookActions {
   syncStatus: 'synced' | 'saving';
   sheetCount: number;
+  onReturnToPortal?: () => void;
   onOpenSheetDrawer: () => void;
   onOpenColors?: () => void;
   onOpenOnlineModal?: () => void;
@@ -59,6 +60,21 @@ export const GrimoireColophonControls: React.FC<GrimoireColophonControlsProps> =
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-serif text-[11.5px] text-[#4d3926]/85">
+          {actions.onReturnToPortal && (
+            <>
+              <button
+                type="button"
+                onClick={actions.onReturnToPortal}
+                className="inline-flex items-center gap-1 hover:text-[var(--ink-accent)] cursor-pointer transition-colors active:translate-y-[0.5px]"
+                title="Voltar à tela inicial (Escolher Jogador ou Mestre)"
+              >
+                <ArrowLeft className="h-2.5 w-2.5 opacity-80" />
+                <span>Início</span>
+              </button>
+              <span className="text-[#75624e]/60" aria-hidden="true">·</span>
+            </>
+          )}
+
           <button
             type="button"
             onClick={actions.onOpenSheetDrawer}
