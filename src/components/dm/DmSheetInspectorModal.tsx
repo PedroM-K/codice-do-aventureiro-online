@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Backpack, BookOpen, Shield, Sparkles, Swords, User, X } from 'lucide-react';
 import type { ActiveTab, CharacterSheet } from '../../types/dnd';
 import type { CampaignMember } from '../../types/campaign';
+import { BaroqueCorner, RightPageBaroqueFrame } from '../common/GrimoireIcons';
 import { ProfileTab } from '../tabs/ProfileTab';
 import { AttributesAndSkillsTab } from '../tabs/AttributesAndSkillsTab';
 import { FeaturesAndActionsTab } from '../tabs/FeaturesAndActionsTab';
@@ -71,7 +72,7 @@ export const DmSheetInspectorModal: React.FC<DmSheetInspectorModalProps> = ({
       aria-label={`Editar ficha de ${charName}`}
     >
       <div
-        className="relative flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[6px] border-2 border-[#7a5a3a] bg-[#f3e7cf] text-[#1e160f] shadow-[0_28px_80px_rgba(0,0,0,0.85)]"
+        className="relative flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden border border-[var(--ink-border)] bg-[#e8d7b5] text-[#1c1209] shadow-[0_28px_80px_rgba(0,0,0,0.9)]"
         style={{
           backgroundImage: 'url(./textures/mobile-folio-vellum.jpg)',
           backgroundSize: 'cover',
@@ -79,15 +80,27 @@ export const DmSheetInspectorModal: React.FC<DmSheetInspectorModalProps> = ({
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Cabeçalho */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#8c6b48]/45 bg-[#23150d]/95 px-4 py-3 text-[#f3e7cf]">
+        <RightPageBaroqueFrame cornerSize={24} insetPx={4} />
+        <BaroqueCorner
+          position="top-left"
+          size={20}
+          className="pointer-events-none absolute top-0.5 left-0.5 z-20 opacity-80 text-[var(--ink-border)]"
+        />
+        <BaroqueCorner
+          position="top-right"
+          size={20}
+          className="pointer-events-none absolute top-0.5 right-0.5 z-20 opacity-80 text-[var(--ink-border)]"
+        />
+
+        {/* Cabeçalho em pergaminho ornamentado */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink-border-soft)]/80 bg-[#e4cfa6]/75 px-5 py-3 ink-multiply">
           <div className="flex items-center gap-2.5 min-w-0">
-            <BookOpen size={18} className="shrink-0 text-[#d8b173]" />
+            <BookOpen size={18} className="shrink-0 text-[var(--ink-accent)]" />
             <div className="min-w-0">
-              <h2 className="truncate font-serif text-lg font-bold tracking-wide text-[#f6e8cc]">
+              <h2 className="truncate font-calligraphy text-2xl leading-tight text-[var(--ink-accent)]">
                 {charName}
               </h2>
-              <p className="truncate font-serif text-xs italic text-[#cbb692]">
+              <p className="truncate font-serif text-xs italic text-[#5c462e]">
                 {subtitle || 'Ficha completa'} · Edição direta do Mestre (sincroniza ao vivo)
               </p>
             </div>
@@ -96,15 +109,15 @@ export const DmSheetInspectorModal: React.FC<DmSheetInspectorModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#b48f5a]/50 bg-[#3a2417] px-3 py-1.5 font-serif text-xs font-semibold text-[#f3e7cf] transition-colors hover:bg-[#4e311f]"
+            className="inline-flex items-center gap-1.5 border border-[var(--ink-border)] bg-[#f4e8cd]/80 px-3 py-1.5 font-serif italic text-xs font-semibold text-[var(--ink-accent)] transition-colors hover:bg-[var(--ink-accent)] hover:text-[#f7ecd7] cursor-pointer"
           >
             <X size={14} />
             Fechar
           </button>
         </div>
 
-        {/* Abas */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-[#8c6b48]/35 bg-[#e8d7b6]/90 px-3 py-2">
+        {/* Abas estilo marca-páginas */}
+        <div className="relative z-10 flex items-center gap-1 overflow-x-auto border-b border-[var(--ink-border-soft)]/70 bg-[#ebd9b8]/75 px-4 py-2">
           {INSPECTOR_TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -112,10 +125,10 @@ export const DmSheetInspectorModal: React.FC<DmSheetInspectorModalProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-[3px] border px-3 py-1.5 font-serif text-xs font-semibold transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1.5 border px-3 py-1 font-serif italic text-xs font-semibold transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#7a1818] bg-[#7a1818] text-[#fdf7ea] shadow-sm'
-                    : 'border-[#8c6b48]/40 bg-[#f6ebd4]/80 text-[#3c2716] hover:bg-[#efe0c0]'
+                    ? 'border-[var(--ink-border)] bg-[var(--ink-accent)] text-[#f7ecd7]'
+                    : 'border-[var(--ink-border-soft)] bg-[#f4e8cd]/70 text-[#3c2716] hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)]'
                 }`}
               >
                 {tab.icon}

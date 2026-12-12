@@ -181,10 +181,10 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
   return (
     <div className="flex h-full flex-col gap-3">
       {/* Cabeçalho e Controles de Turno */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#8c6b48]/40 bg-[#ead9b9]/75 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink-border-soft)]/80 pb-2">
         <div className="flex items-center gap-2">
-          <Swords size={15} className="text-[#7a1818]" />
-          <span className="font-serif text-xs font-bold uppercase tracking-wider text-[#2c1a0e]">
+          <Swords size={15} className="text-[var(--ink-accent)]" />
+          <span className="font-serif italic text-xs font-bold uppercase tracking-wider text-[#2c1a0e]">
             Rodada {combatState.round}
           </span>
         </div>
@@ -194,7 +194,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
             type="button"
             onClick={handlePrevTurn}
             disabled={combatState.combatants.length === 0}
-            className="rounded-[3px] border border-[#8c6b48]/45 bg-[#f7ecd7] px-2 py-1 text-xs text-[#2c1a0e] hover:bg-[#efe0c0] disabled:opacity-40"
+            className="border border-[var(--ink-border-soft)] bg-[#f4e8cd]/70 px-2 py-1 text-xs text-[#2c1a0e] hover:border-[var(--ink-border)] disabled:opacity-40 cursor-pointer"
             title="Turno anterior"
           >
             <ChevronLeft size={13} />
@@ -203,7 +203,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
             type="button"
             onClick={handleNextTurn}
             disabled={combatState.combatants.length === 0}
-            className="inline-flex items-center gap-1 rounded-[3px] border border-[#7a1818] bg-[#7a1818] px-2.5 py-1 font-serif text-xs font-semibold text-[#fdf7ea] hover:bg-[#5f1212] disabled:opacity-40"
+            className="inline-flex items-center gap-1 border border-[var(--ink-border)] bg-[var(--ink-accent)] px-2.5 py-1 font-serif italic text-xs font-semibold text-[#f7ecd7] hover:opacity-90 disabled:opacity-40 cursor-pointer"
           >
             Próximo
             <ChevronRight size={13} />
@@ -217,7 +217,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
           type="button"
           onClick={handlePullPlayers}
           disabled={members.length === 0}
-          className="inline-flex items-center gap-1 rounded-[3px] border border-[#8c6b48]/50 bg-[#f6ebd4] px-2.5 py-1 font-serif text-[11px] font-semibold text-[#2c1a0e] hover:bg-[#ebdab8] disabled:opacity-40"
+          className="inline-flex items-center gap-1 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/65 px-2.5 py-1 font-serif italic text-[11px] font-semibold text-[#2c1a0e] hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)] disabled:opacity-40 cursor-pointer"
         >
           <Users size={12} />
           Puxar Jogadores
@@ -226,7 +226,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
           type="button"
           onClick={handleSort}
           disabled={combatState.combatants.length < 2}
-          className="inline-flex items-center gap-1 rounded-[3px] border border-[#8c6b48]/50 bg-[#f6ebd4] px-2.5 py-1 font-serif text-[11px] font-semibold text-[#2c1a0e] hover:bg-[#ebdab8] disabled:opacity-40"
+          className="inline-flex items-center gap-1 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/65 px-2.5 py-1 font-serif italic text-[11px] font-semibold text-[#2c1a0e] hover:border-[var(--ink-border)] hover:text-[var(--ink-accent)] disabled:opacity-40 cursor-pointer"
         >
           <ArrowDownWideNarrow size={12} />
           Ordenar
@@ -235,7 +235,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
           <button
             type="button"
             onClick={handleClear}
-            className="ml-auto inline-flex items-center gap-1 rounded-[3px] border border-[#8c2d2d]/45 bg-[#f9e6e6] px-2 py-1 font-serif text-[11px] font-semibold text-[#7a1818] hover:bg-[#f2d3d3]"
+            className="ml-auto inline-flex items-center gap-1 border border-[var(--ink-border-soft)] bg-[#f4e8cd]/65 px-2 py-1 font-serif italic text-[11px] font-semibold text-[#7a1818] hover:border-[#7a1818] cursor-pointer"
           >
             <Trash2 size={11} />
             Limpar
@@ -246,14 +246,14 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
       {/* Formulário para adicionar Monstro / NPC */}
       <form
         onSubmit={handleAddMonster}
-        className="grid grid-cols-12 gap-1.5 rounded-[4px] border border-[#8c6b48]/35 bg-[#f7edd9]/75 p-2"
+        className="grid grid-cols-12 gap-1.5 border border-[var(--ink-border-soft)]/70 bg-[#f4e8cd]/40 p-2"
       >
         <input
           type="text"
           value={nameInput}
           onChange={(e) => setNameInput(e.target.value)}
           placeholder="Monstro ou NPC..."
-          className="col-span-5 rounded-[3px] border border-[#8c6b48]/45 bg-[#fdf8ed] px-2 py-1 font-serif text-xs text-[#1e160f] outline-none focus:border-[#7a1818]"
+          className="col-span-5 border-0 border-b border-[var(--ink-border-soft)] bg-transparent px-1.5 py-1 font-serif text-xs text-[#1c1209] placeholder:italic placeholder:text-[#7c6549]/75 outline-none focus:border-[var(--ink-accent)]"
         />
         <input
           type="number"
@@ -261,7 +261,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
           onChange={(e) => setInitInput(e.target.value)}
           placeholder="Inic"
           title="Iniciativa"
-          className="col-span-2 rounded-[3px] border border-[#8c6b48]/45 bg-[#fdf8ed] px-1.5 py-1 text-center font-serif text-xs text-[#1e160f] outline-none focus:border-[#7a1818]"
+          className="col-span-2 border-0 border-b border-[var(--ink-border-soft)] bg-transparent px-1 py-1 text-center font-ink-num text-xs text-[#1c1209] outline-none focus:border-[var(--ink-accent)]"
         />
         <input
           type="number"
@@ -269,7 +269,7 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
           onChange={(e) => setHpInput(e.target.value)}
           placeholder="PV"
           title="Pontos de Vida"
-          className="col-span-2 rounded-[3px] border border-[#8c6b48]/45 bg-[#fdf8ed] px-1.5 py-1 text-center font-serif text-xs text-[#1e160f] outline-none focus:border-[#7a1818]"
+          className="col-span-2 border-0 border-b border-[var(--ink-border-soft)] bg-transparent px-1 py-1 text-center font-ink-num text-xs text-[#1c1209] outline-none focus:border-[var(--ink-accent)]"
         />
         <input
           type="number"
@@ -277,12 +277,12 @@ export const DmCombatTracker: React.FC<DmCombatTrackerProps> = ({
           onChange={(e) => setAcInput(e.target.value)}
           placeholder="CA"
           title="Classe de Armadura"
-          className="col-span-2 rounded-[3px] border border-[#8c6b48]/45 bg-[#fdf8ed] px-1.5 py-1 text-center font-serif text-xs text-[#1e160f] outline-none focus:border-[#7a1818]"
+          className="col-span-2 border-0 border-b border-[var(--ink-border-soft)] bg-transparent px-1 py-1 text-center font-ink-num text-xs text-[#1c1209] outline-none focus:border-[var(--ink-accent)]"
         />
         <button
           type="submit"
           title="Adicionar combatente"
-          className="col-span-1 flex items-center justify-center rounded-[3px] bg-[#7a1818] text-[#fdf7ea] hover:bg-[#5e1212]"
+          className="col-span-1 flex items-center justify-center border border-[var(--ink-border)] bg-[var(--ink-accent)] text-[#f7ecd7] hover:opacity-90 cursor-pointer"
         >
           <Plus size={14} />
         </button>
