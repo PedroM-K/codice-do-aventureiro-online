@@ -32,6 +32,7 @@ const LeatherTomeButton: React.FC<{
   tintOverlay?: string;
   selectionState: 'idle' | 'selected' | 'dismissed';
   side: 'left' | 'right';
+  isMobile: boolean;
   onClick: () => void;
   delay?: number;
 }> = ({
@@ -42,38 +43,58 @@ const LeatherTomeButton: React.FC<{
   tintOverlay,
   selectionState,
   side,
+  isMobile,
   onClick,
   delay = 0,
 }) => {
   const isSelected = selectionState === 'selected';
   const isDismissed = selectionState === 'dismissed';
 
+  const selectedAnimate = isMobile
+    ? {
+        opacity: 1,
+        x: 0,
+        y: side === 'left' ? 36 : -36,
+        scale: 1.1,
+        zIndex: 40,
+      }
+    : {
+        opacity: 1,
+        y: 0,
+        x: side === 'left' ? '26%' : '-26%',
+        scale: 1.38,
+        zIndex: 40,
+      };
+
+  const dismissedAnimate = isMobile
+    ? {
+        opacity: 0,
+        scale: 0.92,
+        x: 0,
+        y: side === 'left' ? -22 : 22,
+      }
+    : {
+        opacity: 0,
+        scale: 0.84,
+        x: side === 'left' ? -48 : 48,
+        filter: 'blur(3px)',
+      };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={
         isSelected
-          ? {
-              opacity: 1,
-              y: 0,
-              x: side === 'left' ? '26%' : '-26%',
-              scale: 1.38,
-              zIndex: 40,
-            }
+          ? selectedAnimate
           : isDismissed
-            ? {
-                opacity: 0,
-                scale: 0.84,
-                x: side === 'left' ? -48 : 48,
-                filter: 'blur(3px)',
-              }
+            ? dismissedAnimate
             : { opacity: 1, y: 0, x: 0, scale: 1 }
       }
       transition={
         isSelected
-          ? { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
+          ? { duration: isMobile ? 0.56 : 0.72, ease: [0.22, 1, 0.36, 1] }
           : isDismissed
-            ? { duration: 0.42, ease: 'easeOut' }
+            ? { duration: isMobile ? 0.28 : 0.42, ease: 'easeOut' }
             : { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }
       }
       style={{ perspective: '1800px' }}
@@ -122,12 +143,16 @@ const LeatherTomeButton: React.FC<{
         <motion.div
           animate={
             isSelected
-              ? { rotateY: [0, -16, -98] }
+              ? { rotateY: isMobile ? [0, -14, -76] : [0, -16, -98] }
               : { rotateY: 0 }
           }
           transition={
             isSelected
-              ? { duration: 0.78, times: [0, 0.38, 1], ease: [0.35, 0.05, 0.2, 1] }
+              ? {
+                  duration: isMobile ? 0.56 : 0.78,
+                  times: [0, 0.38, 1],
+                  ease: [0.35, 0.05, 0.2, 1],
+                }
               : { duration: 0.25 }
           }
           style={{
@@ -228,10 +253,18 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
 }) => {
   const [inviteCode, setInviteCode] = useState('');
   const [selectingRole, setSelectingRole] = useState<'player' | 'dm' | null>(null);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
     return () => {
+      mq.removeEventListener('change', onChange);
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
@@ -241,13 +274,14 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
   const triggerOpenTransition = (role: 'player' | 'dm', invite?: string) => {
     if (selectingRole) return;
     setSelectingRole(role);
+    const delayMs = isMobile ? 560 : 760;
     timerRef.current = window.setTimeout(() => {
       if (role === 'player') {
         onSelectPlayer(invite);
       } else {
         onSelectDm();
       }
-    }, 760);
+    }, delayMs);
   };
 
   const handleQuickJoin = (e: React.FormEvent) => {
@@ -282,7 +316,11 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
           aria-hidden="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 0, 0.92] }}
-          transition={{ duration: 0.76, times: [0, 0.62, 1], ease: 'easeIn' }}
+          transition={{
+            duration: isMobile ? 0.56 : 0.76,
+            times: [0, 0.58, 1],
+            ease: 'easeIn',
+          }}
           className="pointer-events-none fixed inset-0 z-50 bg-[#0b0806]"
         />
       )}
@@ -300,6 +338,7 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
             }
             icon={<BookOpen className="h-8 w-8 stroke-[1.4]" />}
             side="left"
+            isMobile={isMobile}
             selectionState={
               selectingRole === null
                 ? 'idle'
@@ -317,6 +356,7 @@ export const RoleSelectionScreen: React.FC<RoleSelectionScreenProps> = ({
             icon={<Crown className="h-8 w-8 stroke-[1.4]" />}
             tintOverlay="radial-gradient(ellipse at center, rgba(84, 14, 14, 0.16) 0%, rgba(16, 6, 4, 0.32) 100%)"
             side="right"
+            isMobile={isMobile}
             selectionState={
               selectingRole === null
                 ? 'idle'
