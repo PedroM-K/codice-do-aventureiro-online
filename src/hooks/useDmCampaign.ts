@@ -11,8 +11,8 @@ import {
   claimCampaignWithSecret,
   createCampaign,
   deleteCampaign,
-  ensureAuthSession,
   getCampaignByCode,
+  getExistingAuthSession,
   listCampaignMembers,
   listCampaignRolls,
   listDmCampaigns,
@@ -21,6 +21,7 @@ import {
   signInDmWithEmail,
   signInDmWithGoogle,
   signOutDm,
+  subscribeToAuthChanges,
   subscribeToCampaign,
   syncMemberSheet,
   updateCampaignCombatState,
@@ -44,10 +45,14 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
 
   const loadDashboard = useCallback(async () => {
     try {
-      const acc = await ensureAuthSession();
+      const acc = await getExistingAuthSession();
       setAccount(acc);
-      const list = await listDmCampaigns();
-      setCampaigns(list);
+      if (acc) {
+        const list = await listDmCampaigns();
+        setCampaigns(list);
+      } else {
+        setCampaigns([]);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao carregar painel do Mestre.';
       onNotify(msg, 'error');
@@ -84,14 +89,18 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
 
   useEffect(() => {
     let active = true;
-    void (async () => {
+    const syncAuth = async () => {
       try {
-        const acc = await ensureAuthSession();
+        const acc = await getExistingAuthSession();
         if (!active) return;
         setAccount(acc);
-        const list = await listDmCampaigns();
-        if (!active) return;
-        setCampaigns(list);
+        if (acc) {
+          const list = await listDmCampaigns();
+          if (!active) return;
+          setCampaigns(list);
+        } else {
+          setCampaigns([]);
+        }
       } catch (err) {
         if (!active) return;
         const msg = err instanceof Error ? err.message : 'Erro ao carregar painel do Mestre.';
@@ -99,9 +108,24 @@ export function useDmCampaign({ campaignCode, onNotify }: UseDmCampaignOptions) 
       } finally {
         if (active) setIsLoading(false);
       }
-    })();
+    };
+    void syncAuth();
+
+    const unsubscribeAuth = subscribeToAuthChanges((nextAccount) => {
+      if (!active) return;
+      setAccount(nextAccount);
+      if (nextAccount) {
+        void listDmCampaigns().then((list) => {
+          if (active) setCampaigns(list);
+        });
+      } else {
+        setCampaigns([]);
+      }
+    });
+
     return () => {
       active = false;
+      unsubscribeAuth();
     };
   }, [onNotify]);
 

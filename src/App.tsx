@@ -7,7 +7,8 @@ import { DEFAULT_BOOK_THEME } from './constants/defaultSheet';
 import { useGrimoire } from './hooks/useGrimoire';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useCampaignSync } from './hooks/useCampaignSync';
-import { isSupabaseConfigured } from './services/supabaseClient';
+import { getSupabaseClient, isSupabaseConfigured } from './services/supabaseClient';
+import { consumeOAuthReturnRoute } from './services/campaignService';
 import { RoleSelectionScreen } from './components/portal/RoleSelectionScreen';
 import { PlayerCampaignModal } from './components/online/PlayerCampaignModal';
 import { DmDashboardView } from './components/dm/DmDashboardView';
@@ -103,6 +104,45 @@ export const App: React.FC = () => {
   useEffect(() => {
     sendRollRef.current = sendRollToCampaign;
   }, [sendRollToCampaign]);
+
+  // Inicializa o cliente Supabase imediatamente quando há callback OAuth (?code= ou #access_token=)
+  // e redireciona de volta ao Escudo do Mestre sem perder a sessão.
+  useEffect(() => {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    const hasOAuthParams =
+      window.location.search.includes('code=') ||
+      window.location.hash.includes('access_token=');
+    if (!hasOAuthParams) return;
+
+    const returnTarget = consumeOAuthReturnRoute();
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+        if (window.location.search.includes('code=')) {
+          const cleanUrl = `${window.location.pathname}${
+            returnTarget === 'dm' ? '#/mestre' : window.location.hash || '#/mestre'
+          }`;
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+        if (returnTarget === 'dm') {
+          navigate({ kind: 'dm' });
+        }
+      }
+    });
+
+    void supabase.auth.getSession().then(({ data: sessionData }) => {
+      if (sessionData.session?.user && returnTarget === 'dm') {
+        if (window.location.search.includes('code=')) {
+          window.history.replaceState({}, document.title, `${window.location.pathname}#/mestre`);
+        }
+        navigate({ kind: 'dm' });
+      }
+    });
+
+    return () => {
+      data.subscription.unsubscribe();
+    };
+  }, [navigate]);
 
   const [isOnlineModalOpen, setIsOnlineModalOpen] = useState(
     () => route.kind === 'player' && Boolean(route.inviteCode)

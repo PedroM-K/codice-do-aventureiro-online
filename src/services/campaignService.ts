@@ -208,6 +208,60 @@ function mapRollRow(row: Record<string, unknown>): CampaignRollEntry {
   };
 }
 
+const OAUTH_RETURN_KEY = 'codice_oauth_return_route_v1';
+
+export function consumeOAuthReturnRoute(): 'dm' | null {
+  try {
+    const val = window.sessionStorage.getItem(OAUTH_RETURN_KEY);
+    if (val === 'dm') {
+      window.sessionStorage.removeItem(OAUTH_RETURN_KEY);
+      return 'dm';
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getExistingAuthSession(): Promise<DmAccountInfo | null> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return {
+      userId: getLocalUserId(),
+      email: null,
+      isAnonymous: true,
+    };
+  }
+  const { data } = await supabase.auth.getSession();
+  if (!data.session?.user) return null;
+  return {
+    userId: data.session.user.id,
+    email: data.session.user.email ?? null,
+    isAnonymous: Boolean(data.session.user.is_anonymous),
+  };
+}
+
+export function subscribeToAuthChanges(
+  onChange: (account: DmAccountInfo | null) => void
+): () => void {
+  const supabase = getSupabaseClient();
+  if (!supabase) return () => {};
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (!session?.user) {
+      onChange(null);
+      return;
+    }
+    onChange({
+      userId: session.user.id,
+      email: session.user.email ?? null,
+      isAnonymous: Boolean(session.user.is_anonymous),
+    });
+  });
+  return () => {
+    data.subscription.unsubscribe();
+  };
+}
+
 export async function ensureAuthSession(): Promise<DmAccountInfo> {
   const supabase = getSupabaseClient();
   if (!supabase) {
@@ -249,6 +303,11 @@ export async function signInDmWithEmail(email: string): Promise<void> {
   }
   const clean = email.trim();
   if (!clean) throw new Error('Informe um e-mail válido.');
+  try {
+    window.sessionStorage.setItem(OAUTH_RETURN_KEY, 'dm');
+  } catch {
+    // Ignora
+  }
   const redirectTo = `${window.location.origin}${window.location.pathname}#/mestre`;
   const { error } = await supabase.auth.signInWithOtp({
     email: clean,
@@ -262,6 +321,11 @@ export async function signInDmWithGoogle(): Promise<void> {
   if (!supabase) {
     throw new Error('Configure o Supabase (.env) para ativar login com Google.');
   }
+  try {
+    window.sessionStorage.setItem(OAUTH_RETURN_KEY, 'dm');
+  } catch {
+    // Ignora
+  }
   const redirectTo = `${window.location.origin}${window.location.pathname}#/mestre`;
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -270,12 +334,12 @@ export async function signInDmWithGoogle(): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-export async function signOutDm(): Promise<DmAccountInfo> {
+export async function signOutDm(): Promise<DmAccountInfo | null> {
   const supabase = getSupabaseClient();
   if (supabase) {
     await supabase.auth.signOut();
   }
-  return ensureAuthSession();
+  return getExistingAuthSession();
 }
 
 export async function createCampaign(
