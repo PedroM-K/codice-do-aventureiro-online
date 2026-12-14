@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "license": "MIT",
+  "author": "Pedro Moreira de Souza (https://github.com/PedroM-K)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
